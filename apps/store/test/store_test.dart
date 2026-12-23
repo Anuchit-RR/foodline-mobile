@@ -1,0 +1,193 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:foodline_core/foodline_core.dart';
+import 'package:store/app.dart';
+
+class FakeServer implements HttpClientAdapter {
+  String orderStatus = 'pending';
+  List<String> permissions = ['orders', 'sessions', 'menus'];
+  String role = 'store_admin';
+  bool menuOn = true;
+  String billStatus = 'bill_requested';
+  final calls = <String>[];
+
+  Object _handle(RequestOptions o) {
+    calls.add('${o.method} ${o.path}');
+    final p = o.path;
+    if (p == '/api/admin/me') return {'id': 1, 'email': 'a@b.c', 'role': role, 'displayName': 'เจ้าของ', 'navPermissions': permissions};
+    if (p.startsWith('/api/mobile/auth')) return {'token': 't'};
+    if (p == '/api/stores') return [{'id': 2, 'name': 'ครัวป้า', 'isOpen': true, 'deliveryEnabled': true}];
+    if (p == '/api/orders') {
+      return [
+        {
+          'id': 41,
+          'status': orderStatus,
+          'orderType': 'delivery',
+          'totalAmount': 155,
+          'address': '99 ซอยสาม',
+          'contactPhone': '0812345678',
+          'items': [{'qty': 2, 'calculatedPrice': 120, 'menu': {'name': 'ข้าวผัด'}, 'pricingDetailJson': {'selectedOptions': [{'name': 'ไข่ดาว'}]}}],
+        }
+      ];
+    }
+    if (p == '/api/orders/41') {
+      orderStatus = (o.data as Map)['status'] as String;
+      return <String, Object>{};
+    }
+    if (p == '/api/mobile/store/summary') return {'orders': 3, 'pending': 1, 'sales': 900};
+    if (p == '/api/sessions') return [{'id': 5, 'status': billStatus, 'totalAmount': 200, 'tableNumber': '7', '_count': {'orders': 1}}];
+    if (p == '/api/sessions/5') {
+      return {'id': 5, 'status': billStatus, 'totalAmount': 200, 'tableNumber': '7', 'orders': [{'items': [{'qty': 1, 'calculatedPrice': 200, 'menu': {'name': 'ต้มยำ'}}]}]};
+    }
+    if (p == '/api/sessions/5/pay') {
+      billStatus = 'paid';
+      return <String, Object>{};
+    }
+    if (p == '/api/menus') return [{'id': 8, 'name': 'ข้าวผัด', 'basePrice': 60, 'isAvailable': menuOn}];
+    if (p == '/api/menus/8') {
+      menuOn = (o.data as Map)['isAvailable'] as bool;
+      return <String, Object>{};
+    }
+    if (p.endsWith('/app-settings')) return {'lineStaffAlerts': true};
+    return <String, Object>{};
+  }
+
+  @override
+  Future<ResponseBody> fetch(RequestOptions o, Stream<Uint8List>? s, Future<void>? c) async => ResponseBody.fromString(
+        jsonEncode({'success': true, 'data': _handle(o)}),
+        200,
+        headers: {Headers.contentTypeHeader: [Headers.jsonContentType]},
+      );
+
+  @override
+  void close({bool force = false}) {}
+}
+
+class FakeAlarm extends Alarm {
+  bool ringing = false;
+  @override
+  Future<void> play({bool loop = false}) async => ringing = true;
+  @override
+  Future<void> stop() async => ringing = false;
+}
+
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+Future<FakeAlarm> start(WidgetTester tester, FakeServer server) async {
+  tester.view.physicalSize = const Size(1170, 2532);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  final api = ApiClient(baseUrl: 'https://x.test', tokens: MemoryTokenStore('t'), dio: Dio()..httpClientAdapter = server);
+  final alarm = FakeAlarm();
+  await tester.pumpWidget(StoreApp(api: api, push: PushService(api: api, app: 'store'), prefs: MemoryTokenStore(), alarm: alarm));
+  await settle(tester);
+  return alarm;
+}
+
+/// Ends the app so polling timers do not outlive the test.
+Future<void> finish(WidgetTester tester) async {
+  await tester.pumpWidget(const SizedBox());
+  await tester.pump(const Duration(seconds: 1));
+}
+
+void main() {
+  testWidgets('a new order rings until it is accepted, then walks to ready', (tester) async {
+    final server = FakeServer();
+    final alarm = await start(tester, server);
+    expect(find.text('#41 · จัดส่ง'), findsOneWidget);
+    expect(find.text('ไข่ดาว'), findsOneWidget);
+    expect(find.text('วันนี้ 3 ออเดอร์ · ฿900'), findsOneWidget);
+    expect(alarm.ringing, isTrue);
+
+    await tester.tap(find.text('รับออเดอร์'));
+    await settle(tester);
+    expect(server.orderStatus, 'accepted');
+    expect(alarm.ringing, isFalse);
+
+    await tester.tap(find.textContaining('กำลังทำ'));
+    await settle(tester);
+    await tester.tap(find.text('เริ่มทำ'));
+    await settle(tester);
+    await tester.tap(find.text('พร้อมส่ง (เรียกไรเดอร์)'));
+    await settle(tester);
+    expect(server.orderStatus, 'ready');
+    await finish(tester);
+  });
+
+  testWidgets('the alarm can be silenced, and rejecting asks first', (tester) async {
+    final server = FakeServer();
+    final alarm = await start(tester, server);
+    await tester.tap(find.text('ปิดเสียง'));
+    await settle(tester);
+    expect(alarm.ringing, isFalse);
+    expect(server.orderStatus, 'pending');
+
+    await tester.tap(find.text('ปฏิเสธ'));
+    await settle(tester);
+    await tester.tap(find.text('ไม่'));
+    await settle(tester);
+    expect(server.orderStatus, 'pending');
+    await tester.tap(find.text('ปฏิเสธ'));
+    await settle(tester);
+    await tester.tap(find.text('ยกเลิกออเดอร์'));
+    await settle(tester);
+    expect(server.orderStatus, 'rejected');
+    await finish(tester);
+  });
+
+  testWidgets('order detail, a table bill paid in cash, and a sold-out switch', (tester) async {
+    final server = FakeServer();
+    await start(tester, server);
+    await tester.tap(find.text('#41 · จัดส่ง'));
+    await settle(tester);
+    expect(find.text('0812345678'), findsOneWidget);
+    await tester.pageBack();
+    await settle(tester);
+
+    await tester.tap(find.text('โต๊ะ/บิล'));
+    await settle(tester);
+    await tester.tap(find.text('โต๊ะ 7 · เรียกเก็บเงิน'));
+    await settle(tester);
+    await tester.tap(find.text('รับเงินสด'));
+    await settle(tester);
+    await tester.tap(find.text('ปิดบิล'));
+    await settle(tester);
+    expect(server.billStatus, 'paid');
+    await tester.pageBack();
+    await settle(tester);
+
+    await tester.tap(find.text('เมนู'));
+    await settle(tester);
+    await tester.tap(find.byType(Switch).first);
+    await settle(tester);
+    expect(server.menuOn, isFalse);
+    await finish(tester);
+  });
+
+  testWidgets('tabs follow the permissions set on the web', (tester) async {
+    final server = FakeServer()
+      ..role = 'store_staff'
+      ..permissions = ['orders'];
+    await start(tester, server);
+    expect(find.text('โต๊ะ/บิล'), findsNothing);
+    expect(find.text('เมนู'), findsNothing);
+    expect(find.text('ร้าน'), findsOneWidget);
+    await finish(tester);
+  });
+
+  setUpAll(() {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMessageHandler(
+      'dev.flutter.pigeon.wakelock_plus_platform_interface.WakelockPlusApi.toggle',
+      (_) async => const StandardMessageCodec().encodeMessage(<Object?>[null]),
+    );
+  });
+}

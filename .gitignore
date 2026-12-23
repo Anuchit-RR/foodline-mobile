@@ -1,0 +1,12 @@
+.DS_Store
+# per-developer settings and secrets
+config.json
+config.*.json
+!config.example.json
+*.p8
+*.p12
+*.jks
+*.keystore
+key.properties
+service-account*.json
+*-firebase-adminsdk-*.json

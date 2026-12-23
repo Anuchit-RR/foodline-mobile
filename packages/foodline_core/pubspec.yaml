@@ -1,0 +1,39 @@
+name: foodline_core
+description: "A new Flutter package project."
+version: 0.0.1
+homepage:
+
+environment:
+  sdk: ^3.14.3
+  flutter: ">=1.17.0"
+
+dependencies:
+  audioplayers: ^6.8.1
+  bloc: ^9.2.3
+  dio: ^5.11.1
+  equatable: ^3.0.0
+  firebase_core: ^4.0.0
+  firebase_messaging: ^16.0.0
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.4
+  flutter_local_notifications: ^23.2.0
+  flutter_secure_storage: ^11.2.0
+  intl: ^0.20.3
+  url_launcher: ^6.3.3
+  wakelock_plus: ^1.8.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  bloc_test: ^10.0.2
+  mocktail: ^1.0.5
+
+# For information on the generic Dart part of this file, see the
+# following page: https://dart.dev/tools/pub/pubspec
+
+# The following section is specific to Flutter packages.
+flutter:
+  assets:
+    - assets/alert.wav
