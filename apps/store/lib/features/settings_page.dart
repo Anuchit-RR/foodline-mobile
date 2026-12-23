@@ -112,6 +112,7 @@ class _SettingsPageState extends State<SettingsPage> {
               title: Text('ยังไม่ได้ตั้งค่าแจ้งเตือน'),
               subtitle: Text('เสียงจะดังเฉพาะตอนเปิดแอปค้างไว้'),
             ),
+          if (push.isAvailable) PushTestTile(push: push),
           const Divider(),
           ListTile(leading: const Icon(Icons.person), title: Text(widget.user.name), subtitle: Text(widget.user.email)),
           ListTile(leading: const Icon(Icons.language), title: const Text('การเงิน รายงาน โปรโมชั่น'), subtitle: const Text('จัดการบนเว็บ'), onTap: () => openUrl('${AppConfig.apiBaseUrl}/admin')),

@@ -36,6 +36,7 @@ class AccountPage extends StatelessWidget {
           ListTile(leading: const Icon(Icons.check_circle), title: const Text('ส่งสำเร็จทั้งหมด'), subtitle: Text('${rider.completedJobs} งาน · ${baht(rider.totalFee)}')),
           if (!push.isAvailable)
             const ListTile(leading: Icon(Icons.notifications_off), title: Text('แอปรุ่นนี้ยังไม่ได้ตั้งค่าแจ้งเตือน'), subtitle: Text('ต้องเปิดแอปค้างไว้จึงจะเห็นงานใหม่')),
+          if (push.isAvailable) PushTestTile(push: push),
           ListTile(leading: const Icon(Icons.privacy_tip), title: const Text('นโยบายความเป็นส่วนตัว'), onTap: () => openUrl('${AppConfig.apiBaseUrl}/privacy')),
           const Divider(),
           ListTile(

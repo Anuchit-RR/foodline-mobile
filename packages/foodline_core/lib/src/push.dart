@@ -127,6 +127,16 @@ class PushService {
     }
   }
 
+  /// Asks the server to send this account a test notification after [delaySeconds], long enough to close the app.
+  /// Returns what to tell the user.
+  Future<String> sendTest({int delaySeconds = 8}) async {
+    final data = await api.post('/api/push/test', {'audience': app == 'store' ? 'admin' : 'rider', 'delaySeconds': delaySeconds});
+    if (data['configured'] != true) return 'เซิร์ฟเวอร์ยังไม่ได้ตั้งค่าแจ้งเตือน';
+    if (data['devices'] == 0) return 'เครื่องนี้ยังไม่ได้ลงทะเบียน ลองออกจากระบบแล้วเข้าใหม่';
+    if (data['sent'] == 0) return 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง';
+    return 'ส่งแจ้งเตือนทดสอบแล้ว';
+  }
+
   Future<void> unregister() async {
     final token = _token;
     if (token != null) await api.delete('/api/mobile/devices', {'token': token});
