@@ -18,8 +18,14 @@ const generalChannelId = 'general';
 class PushService {
   PushService({required this.api, required this.app});
 
-  final ApiClient api;
-  final String app; // "store" | "rider"
+  /// Which account this phone is registered for; changed by [use] when the person picks the other role.
+  ApiClient api;
+  String app; // "store" | "rider"
+
+  void use(ApiClient client, String role) {
+    api = client;
+    app = role;
+  }
 
   final _local = FlutterLocalNotificationsPlugin();
   final _messages = StreamController<void>.broadcast();
