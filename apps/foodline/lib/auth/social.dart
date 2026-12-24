@@ -4,6 +4,7 @@ library;
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_line_sdk/flutter_line_sdk.dart';
 import 'package:foodline_core/foodline_core.dart';
@@ -27,10 +28,14 @@ Future<Json> signInOptions(ApiClient api) async {
   }
 }
 
-List<String> usableProviders(Json options) => [
-  for (final p in socialLabels.keys)
-    if (asBool(options[p]) && (p == 'line' ? AppConfig.lineLoginChannelId.isNotEmpty : Firebase.apps.isNotEmpty)) p,
-];
+List<String> usableProviders(Json options, {TargetPlatform? platform}) {
+  // The App Store refuses an app that offers Google or Facebook sign-in without Apple's, so on iOS they wait for it.
+  if ((platform ?? defaultTargetPlatform) == TargetPlatform.iOS && !asBool(options['apple'])) return const [];
+  return [
+    for (final p in socialLabels.keys)
+      if (asBool(options[p]) && (p == 'line' ? AppConfig.lineLoginChannelId.isNotEmpty : Firebase.apps.isNotEmpty)) p,
+  ];
+}
 
 bool _lineReady = false;
 
