@@ -54,22 +54,20 @@ class OrdersPage extends StatefulWidget {
 
 class _OrdersPageState extends State<OrdersPage> {
   OrderFilter _filter = OrderFilter.incoming;
+  String _query = '';
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: SearchAppBar(
+        onSearch: (q) => setState(() => _query = q),
         title: Text(widget.shop.isOpen ? widget.shop.name : '${widget.shop.name} (ปิดร้าน)'),
         actions: [
           BlocBuilder<AlarmBloc, AlarmState>(
             builder: (context, alarm) => alarm.ringing
                 ? Padding(
                     padding: const EdgeInsets.only(right: 8),
-                    child: FilledButton.icon(
-                      onPressed: () => context.read<AlarmBloc>().add(AlarmSilenced()),
-                      icon: const Icon(Icons.volume_off),
-                      label: const Text('ปิดเสียง'),
-                    ),
+                    child: FilledButton.icon(onPressed: () => context.read<AlarmBloc>().add(AlarmSilenced()), icon: const Icon(Icons.volume_off), label: const Text('ปิดเสียง')),
                   )
                 : const SizedBox.shrink(),
           ),
@@ -77,7 +75,12 @@ class _OrdersPageState extends State<OrdersPage> {
       ),
       body: PollView<OrdersView>(
         builder: (context, view, busy) {
-          final orders = view.orders.where((o) => _filter.statuses.contains(o.status)).toList();
+          // A search looks through every order, whichever tab it is in.
+          final orders = view.orders
+              .where(
+                (o) => _query.isEmpty ? _filter.statuses.contains(o.status) : matchesSearch(_query, ['#${o.id}', o.customer, o.phone, o.table, o.address, o.remark, for (final l in o.lines) l.name]),
+              )
+              .toList();
           // Oldest first while there is work to do; newest first in the history.
           if (_filter != OrderFilter.done) orders.sort((a, b) => a.id.compareTo(b.id));
           return ListView(
@@ -109,7 +112,11 @@ class _OrdersPageState extends State<OrdersPage> {
                   onSelectionChanged: (s) => setState(() => _filter = s.first),
                 ),
               ),
-              if (orders.isEmpty) const Padding(padding: EdgeInsets.all(48), child: Center(child: Text('ไม่มีออเดอร์'))),
+              if (orders.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(48),
+                  child: Center(child: Text('ไม่มีออเดอร์')),
+                ),
               for (final o in orders) OrderCard(order: o, busy: busy.contains('order-${o.id}')),
             ],
           );
@@ -134,7 +141,9 @@ class OrderCard extends StatelessWidget {
       child: InkWell(
         onTap: () => Navigator.push(
           context,
-          MaterialPageRoute<void>(builder: (_) => OrderDetailPage(orders: bloc, orderId: order.id)),
+          MaterialPageRoute<void>(
+            builder: (_) => OrderDetailPage(orders: bloc, orderId: order.id),
+          ),
         ),
         child: Padding(
           padding: const EdgeInsets.all(14),
@@ -159,7 +168,11 @@ class OrderCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               for (final l in order.lines) LineTile(line: l),
-              if (order.remark != null) Text('หมายเหตุ: ${order.remark}', style: TextStyle(color: theme.colorScheme.error, fontWeight: FontWeight.w600)),
+              if (order.remark != null)
+                Text(
+                  'หมายเหตุ: ${order.remark}',
+                  style: TextStyle(color: theme.colorScheme.error, fontWeight: FontWeight.w600),
+                ),
               if (order.job case final job? when !order.isDone)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
@@ -173,10 +186,7 @@ class OrderCard extends StatelessWidget {
                 Row(
                   children: [
                     if (order.status == 'pending') ...[
-                      OutlinedButton(
-                        onPressed: busy ? null : () => changeOrderStatus(context, bloc, order, 'rejected'),
-                        child: const Text('ปฏิเสธ'),
-                      ),
+                      OutlinedButton(onPressed: busy ? null : () => changeOrderStatus(context, bloc, order, 'rejected'), child: const Text('ปฏิเสธ')),
                       const SizedBox(width: 12),
                     ],
                     Expanded(
@@ -204,8 +214,7 @@ class NextStepButton extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) =>
-      quiet ? OutlinedButton(onPressed: onPressed, child: child) : FilledButton(onPressed: onPressed, child: child);
+  Widget build(BuildContext context) => quiet ? OutlinedButton(onPressed: onPressed, child: child) : FilledButton(onPressed: onPressed, child: child);
 }
 
 class LineTile extends StatelessWidget {
@@ -221,7 +230,10 @@ class LineTile extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 34, child: Text('${line.qty}×', style: const TextStyle(fontWeight: FontWeight.bold))),
+          SizedBox(
+            width: 34,
+            child: Text('${line.qty}×', style: const TextStyle(fontWeight: FontWeight.bold)),
+          ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -37,8 +37,7 @@ class StoreRepository {
   Future<void> deleteMenu(int menuId) async => api.delete('/api/menus/$menuId');
 
   Future<List<MenuCategory>> categories(int storeId) async => asJsonList(await api.get('/api/categories', query: {'storeId': storeId})).map(MenuCategory.fromJson).toList();
-  Future<void> saveCategory(int storeId, int? id, Json data) async =>
-      id == null ? await api.post('/api/categories', {...data, 'storeId': storeId}) : await api.patch('/api/categories/$id', data);
+  Future<void> saveCategory(int storeId, int? id, Json data) async => id == null ? await api.post('/api/categories', {...data, 'storeId': storeId}) : await api.patch('/api/categories/$id', data);
   Future<void> deleteCategory(int id) async => api.delete('/api/categories/$id');
 
   Future<List<OptionGroup>> optionGroups(int storeId) async => asJsonList(await api.get('/api/option-groups', query: {'storeId': storeId})).map(OptionGroup.fromJson).toList();
@@ -61,10 +60,7 @@ class StoreRepository {
     final preset = asStringOrNull(config['cloudinaryUploadPreset']);
     if (cloud == null || preset == null) throw const ApiException('ระบบยังไม่ได้ตั้งค่าอัปโหลดรูป', status: 500);
     try {
-      final res = await _uploader.post<dynamic>(
-        'https://api.cloudinary.com/v1_1/$cloud/image/upload',
-        data: FormData.fromMap({'file': await MultipartFile.fromFile(path), 'upload_preset': preset}),
-      );
+      final res = await _uploader.post<dynamic>('https://api.cloudinary.com/v1_1/$cloud/image/upload', data: FormData.fromMap({'file': await MultipartFile.fromFile(path), 'upload_preset': preset}));
       final url = asStringOrNull(asJson(res.data)['secure_url']);
       if (url == null) throw const ApiException('อัปโหลดรูปไม่สำเร็จ', status: 500);
       return url;

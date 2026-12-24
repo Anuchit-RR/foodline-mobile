@@ -99,9 +99,7 @@ class _JobsPageState extends State<JobsPage> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: BlocBuilder<PollBloc<JobsView>, PollState<JobsView>>(
-            builder: (context, s) => Text(s.data?.current != null ? 'กำลังส่งงาน' : (rider.isOnline ? 'ออนไลน์ · รอรับงาน' : 'ออฟไลน์')),
-          ),
+          title: BlocBuilder<PollBloc<JobsView>, PollState<JobsView>>(builder: (context, s) => Text(s.data?.current != null ? 'กำลังส่งงาน' : (rider.isOnline ? 'ออนไลน์ · รอรับงาน' : 'ออฟไลน์'))),
           backgroundColor: rider.isOnline ? scheme.primaryContainer : null,
           actions: [
             Padding(
@@ -142,12 +140,7 @@ class OfferCard extends StatelessWidget {
     final theme = Theme.of(context);
     final repo = context.read<RiderRepository>();
     final bloc = context.read<PollBloc<JobsView>>();
-    final facts = [
-      if (offer.distanceKm != null) '${offer.distanceKm} กม.',
-      '${offer.itemCount} ชิ้น',
-      if (offer.zoneName != null) offer.zoneName!,
-      timeAgo(offer.sentAt),
-    ];
+    final facts = [if (offer.distanceKm != null) '${offer.distanceKm} กม.', '${offer.itemCount} ชิ้น', if (offer.zoneName != null) offer.zoneName!, timeAgo(offer.sentAt)];
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -158,24 +151,26 @@ class OfferCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(child: Text(offer.storeName, style: theme.textTheme.titleLarge)),
-                Text(baht(offer.fee), style: theme.textTheme.headlineMedium?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.bold)),
+                Text(
+                  baht(offer.fee),
+                  style: theme.textTheme.headlineMedium?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.bold),
+                ),
               ],
             ),
             const SizedBox(height: 4),
             Text(facts.join(' · '), style: theme.textTheme.bodySmall),
             const SizedBox(height: 8),
-            Row(children: [const Icon(Icons.place, size: 18), const SizedBox(width: 6), Expanded(child: Text(offer.address))]),
-            const SizedBox(height: 12),
-            SwipeButton(
-              label: 'เลื่อนเพื่อรับงาน',
-              busy: busy,
-              onConfirmed: () => bloc.add(PollActionRequested('job-${offer.jobId}', () => repo.claim(offer.jobId))),
+            Row(
+              children: [
+                const Icon(Icons.place, size: 18),
+                const SizedBox(width: 6),
+                Expanded(child: Text(offer.address)),
+              ],
             ),
+            const SizedBox(height: 12),
+            SwipeButton(label: 'เลื่อนเพื่อรับงาน', busy: busy, onConfirmed: () => bloc.add(PollActionRequested('job-${offer.jobId}', () => repo.claim(offer.jobId)))),
             Center(
-              child: TextButton(
-                onPressed: busy ? null : () => bloc.add(PollActionRequested('job-${offer.jobId}', () => repo.decline(offer.jobId))),
-                child: const Text('ไม่รับงานนี้'),
-              ),
+              child: TextButton(onPressed: busy ? null : () => bloc.add(PollActionRequested('job-${offer.jobId}', () => repo.decline(offer.jobId))), child: const Text('ไม่รับงานนี้')),
             ),
           ],
         ),

@@ -37,7 +37,10 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
-  late final _tabs = [for (final t in ShopTab.values) if (t.permission == null || widget.user.can(t.permission!)) t];
+  late final _tabs = [
+    for (final t in ShopTab.values)
+      if (t.permission == null || widget.user.can(t.permission!)) t,
+  ];
   late ShopTab _tab = _tabs.first;
   StreamSubscription<String>? _taps;
 
@@ -86,11 +89,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             ),
             body: shops.loading
                 ? const Center(child: CircularProgressIndicator())
-                : MessageView(
-                    icon: Icons.storefront,
-                    message: shops.error ?? 'บัญชีนี้ยังไม่ได้รับสิทธิ์ดูร้านใด',
-                    onRetry: () => context.read<ShopBloc>().add(ShopsRequested()),
-                  ),
+                : MessageView(icon: Icons.storefront, message: shops.error ?? 'บัญชีนี้ยังไม่ได้รับสิทธิ์ดูร้านใด', onRetry: () => context.read<ShopBloc>().add(ShopsRequested())),
           );
         }
         // Everything below belongs to one shop: a new key starts it over.
@@ -105,15 +104,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 children: [
                   for (final t in _tabs)
                     switch (t) {
-                      ShopTab.home => _tab == t
-                          ? HomePage(
-                              shop: shop,
-                              user: widget.user,
-                              goOrders: () => _go(ShopTab.orders),
-                              goBills: () => _go(ShopTab.bills),
-                              goMenu: () => _go(ShopTab.menu),
-                            )
-                          : const SizedBox.shrink(),
+                      ShopTab.home =>
+                        _tab == t
+                            ? HomePage(shop: shop, user: widget.user, goOrders: () => _go(ShopTab.orders), goBills: () => _go(ShopTab.bills), goMenu: () => _go(ShopTab.menu))
+                            : const SizedBox.shrink(),
                       ShopTab.orders => OrdersPage(shop: shop),
                       ShopTab.bills => _tab == t ? BillsPage(shop: shop) : const SizedBox.shrink(),
                       ShopTab.menu => _tab == t ? MenuPage(shop: shop, canEdit: widget.user.canEditStore) : const SizedBox.shrink(),

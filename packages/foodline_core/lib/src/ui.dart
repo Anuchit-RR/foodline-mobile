@@ -168,3 +168,51 @@ class BrandMark extends StatelessWidget {
     );
   }
 }
+
+/// A grid of large icon buttons, for menus that would otherwise be long lists.
+class IconGrid extends StatelessWidget {
+  const IconGrid(this.items, {super.key});
+  final List<({IconData icon, String label, VoidCallback onTap})> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final columns = box.maxWidth >= 520 ? 5 : 3;
+            final width = box.maxWidth / columns;
+            return Wrap(
+              children: [
+                for (final item in items)
+                  SizedBox(
+                    width: width,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(18),
+                      onTap: item.onTap,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+                        child: Column(
+                          children: [
+                            IconBadge(item.icon, size: 52),
+                            const SizedBox(height: 8),
+                            SizedBox(
+                              height: 36,
+                              child: Text(item.label, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall?.copyWith(height: 1.3, fontWeight: FontWeight.w600)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}

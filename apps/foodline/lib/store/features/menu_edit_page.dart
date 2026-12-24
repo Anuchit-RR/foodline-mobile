@@ -7,9 +7,7 @@ import '../data/store_repository.dart';
 import 'common.dart';
 
 class _Step {
-  _Step([int? qty, int? price])
-      : qty = TextEditingController(text: qty?.toString()),
-        price = TextEditingController(text: price?.toString());
+  _Step([int? qty, int? price]) : qty = TextEditingController(text: qty?.toString()), price = TextEditingController(text: price?.toString());
   final TextEditingController qty;
   final TextEditingController price;
   void dispose() {
@@ -148,29 +146,56 @@ class _MenuEditPageState extends State<MenuEditPage> {
                 children: [
                   ImageField(label: 'รูปเมนู', url: _image, onChanged: (url) => setState(() => _image = url)),
                   const SizedBox(height: 8),
-                  TextField(key: const Key('menu-name'), controller: _name, decoration: const InputDecoration(labelText: 'ชื่อเมนู')),
+                  TextField(
+                    key: const Key('menu-name'),
+                    controller: _name,
+                    decoration: const InputDecoration(labelText: 'ชื่อเมนู'),
+                  ),
                   const SizedBox(height: 12),
-                  TextField(controller: _description, maxLines: 3, decoration: const InputDecoration(labelText: 'คำอธิบาย')),
+                  TextField(
+                    controller: _description,
+                    maxLines: 3,
+                    decoration: const InputDecoration(labelText: 'คำอธิบาย'),
+                  ),
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      Expanded(child: TextField(key: const Key('menu-price'), controller: _price, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'ราคา (บาท)'))),
+                      Expanded(
+                        child: TextField(
+                          key: const Key('menu-price'),
+                          controller: _price,
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(labelText: 'ราคา (บาท)'),
+                        ),
+                      ),
                       const SizedBox(width: 12),
-                      Expanded(child: TextField(controller: _order, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'ลำดับการแสดง'))),
+                      Expanded(
+                        child: TextField(
+                          controller: _order,
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(labelText: 'ลำดับการแสดง'),
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<int?>(
                     initialValue: categories.any((c) => c.id == _category) ? _category : null,
                     decoration: const InputDecoration(labelText: 'หมวดหมู่'),
-                    items: [const DropdownMenuItem(value: null, child: Text('ไม่มีหมวดหมู่')), for (final c in categories) DropdownMenuItem(value: c.id, child: Text(c.name))],
+                    items: [
+                      const DropdownMenuItem(value: null, child: Text('ไม่มีหมวดหมู่')),
+                      for (final c in categories) DropdownMenuItem(value: c.id, child: Text(c.name)),
+                    ],
                     onChanged: (v) => _category = v,
                   ),
                   SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('มีขาย'), value: _available, onChanged: (v) => setState(() => _available = v)),
                   const SizedBox(height: 4),
                   SegmentedButton<String>(
                     showSelectedIcon: false,
-                    segments: const [ButtonSegment(value: 'flat', label: Text('ราคาเดียว')), ButtonSegment(value: 'step', label: Text('ราคาตามจำนวน'))],
+                    segments: const [
+                      ButtonSegment(value: 'flat', label: Text('ราคาเดียว')),
+                      ButtonSegment(value: 'step', label: Text('ราคาตามจำนวน')),
+                    ],
                     selected: {_mode},
                     onSelectionChanged: (s) => setState(() {
                       _mode = s.first;
@@ -184,9 +209,21 @@ class _MenuEditPageState extends State<MenuEditPage> {
                         padding: const EdgeInsets.only(top: 10),
                         child: Row(
                           children: [
-                            Expanded(child: TextField(controller: step.qty, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'จำนวน'))),
+                            Expanded(
+                              child: TextField(
+                                controller: step.qty,
+                                keyboardType: TextInputType.number,
+                                decoration: const InputDecoration(labelText: 'จำนวน'),
+                              ),
+                            ),
                             const SizedBox(width: 8),
-                            Expanded(child: TextField(controller: step.price, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'ราคารวม'))),
+                            Expanded(
+                              child: TextField(
+                                controller: step.price,
+                                keyboardType: TextInputType.number,
+                                decoration: const InputDecoration(labelText: 'ราคารวม'),
+                              ),
+                            ),
                             IconButton(
                               tooltip: 'ลบขั้น',
                               icon: const Icon(Icons.delete_outline),

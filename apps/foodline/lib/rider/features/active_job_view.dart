@@ -30,13 +30,11 @@ class _ActiveJobViewState extends State<ActiveJobView> {
     final job = widget.job;
     final repo = context.read<RiderRepository>();
     if (_mustCheck) return;
-    context.read<PollBloc<JobsView>>().add(PollActionRequested(
-          'step',
-          () async {
-            await repo.progress(job.id, job.step.action);
-          },
-          success: job.step == JobStep.pickedUp ? 'ส่งสำเร็จ รับค่าส่ง ${baht(job.fee)}' : null,
-        ));
+    context.read<PollBloc<JobsView>>().add(
+      PollActionRequested('step', () async {
+        await repo.progress(job.id, job.step.action);
+      }, success: job.step == JobStep.pickedUp ? 'ส่งสำเร็จ รับค่าส่ง ${baht(job.fee)}' : null),
+    );
   }
 
   @override
@@ -92,13 +90,8 @@ class _ActiveJobViewState extends State<ActiveJobView> {
                               title: Text('${item.qty} × ${item.name}'),
                               subtitle: item.remark == null ? null : Text(item.remark!),
                             )
-                          : ListTile(
-                              dense: true,
-                              title: Text('${item.qty} × ${item.name}'),
-                              subtitle: item.remark == null ? null : Text(item.remark!),
-                            ),
-                    if (job.remark != null)
-                      Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), child: Text('หมายเหตุ: ${job.remark}')),
+                          : ListTile(dense: true, title: Text('${item.qty} × ${item.name}'), subtitle: item.remark == null ? null : Text(item.remark!)),
+                    if (job.remark != null) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), child: Text('หมายเหตุ: ${job.remark}')),
                   ],
                 ),
               ),

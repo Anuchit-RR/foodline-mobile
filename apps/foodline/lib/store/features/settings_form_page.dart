@@ -155,12 +155,7 @@ class _SettingsFormPageState extends State<SettingsFormPage> {
       case FieldType.toggle:
         return Card(
           margin: EdgeInsets.zero,
-          child: SwitchListTile(
-            title: Text(f.label),
-            subtitle: f.hint == null ? null : Text(f.hint!),
-            value: _values[f.key] == true,
-            onChanged: (on) => setState(() => _values[f.key] = on),
-          ),
+          child: SwitchListTile(title: Text(f.label), subtitle: f.hint == null ? null : Text(f.hint!), value: _values[f.key] == true, onChanged: (on) => setState(() => _values[f.key] = on)),
         );
       case FieldType.image:
         return ImageField(label: f.label, url: _values[f.key] as String?, onChanged: (url) => setState(() => _values[f.key] = url));
@@ -193,11 +188,7 @@ class _SettingsFormPageState extends State<SettingsFormPage> {
               keyboardType: number ? const TextInputType.numberWithOptions(decimal: true, signed: true) : null,
               inputFormatters: number ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.\-]'))] : null,
               maxLines: f.type == FieldType.multiline ? 3 : 1,
-              decoration: InputDecoration(
-                labelText: f.label,
-                helperText: isSet ? 'ตั้งค่าไว้แล้ว · เว้นว่างเพื่อใช้ค่าเดิม' : f.hint,
-                helperMaxLines: 3,
-              ),
+              decoration: InputDecoration(labelText: f.label, helperText: isSet ? 'ตั้งค่าไว้แล้ว · เว้นว่างเพื่อใช้ค่าเดิม' : f.hint, helperMaxLines: 3),
             ),
             if (isSet)
               TextButton(

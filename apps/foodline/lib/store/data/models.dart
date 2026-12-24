@@ -5,12 +5,12 @@ class AdminUser extends Equatable {
   const AdminUser({required this.id, required this.email, required this.role, required this.name, this.permissions = const []});
 
   factory AdminUser.fromJson(Json j) => AdminUser(
-        id: asInt(j['id']),
-        email: asString(j['email']),
-        role: asString(j['role']),
-        name: asString(j['displayName'], asString(j['email'])),
-        permissions: (j['navPermissions'] as List?)?.map((e) => '$e').toList() ?? const [],
-      );
+    id: asInt(j['id']),
+    email: asString(j['email']),
+    role: asString(j['role']),
+    name: asString(j['displayName'], asString(j['email'])),
+    permissions: (j['navPermissions'] as List?)?.map((e) => '$e').toList() ?? const [],
+  );
 
   final int id;
   final String email;
@@ -41,13 +41,13 @@ class OrderLine extends Equatable {
   const OrderLine({required this.name, required this.qty, required this.price, this.options = const [], this.remark, this.free = false});
 
   factory OrderLine.fromJson(Json j) => OrderLine(
-        name: asString(asJson(j['menu'])['name']),
-        qty: asInt(j['qty']),
-        price: asInt(j['calculatedPrice']),
-        remark: asStringOrNull(j['remark']),
-        free: asBool(j['isFreebie']),
-        options: asJsonList(asJson(j['pricingDetailJson'])['selectedOptions']).map((o) => asString(o['name'])).toList(),
-      );
+    name: asString(asJson(j['menu'])['name']),
+    qty: asInt(j['qty']),
+    price: asInt(j['calculatedPrice']),
+    remark: asStringOrNull(j['remark']),
+    free: asBool(j['isFreebie']),
+    options: asJsonList(asJson(j['pricingDetailJson'])['selectedOptions']).map((o) => asString(o['name'])).toList(),
+  );
 
   final String name;
   final int qty;
@@ -78,15 +78,15 @@ class RiderJob extends Equatable {
   bool get isOpen => !const ['delivered', 'cancelled'].contains(status);
 
   String get label => switch (status) {
-        'broadcasting' => 'กำลังหาไรเดอร์',
-        'claimed' => 'ไรเดอร์กำลังมาที่ร้าน',
-        'arrived_at_store' => 'ไรเดอร์ถึงร้านแล้ว',
-        'picked_up' => 'กำลังไปส่งลูกค้า',
-        'delivered' => 'ส่งสำเร็จ',
-        'expired' => 'ไม่มีไรเดอร์รับงาน',
-        'cancelled' => 'ยกเลิกงานไรเดอร์แล้ว',
-        _ => status,
-      };
+    'broadcasting' => 'กำลังหาไรเดอร์',
+    'claimed' => 'ไรเดอร์กำลังมาที่ร้าน',
+    'arrived_at_store' => 'ไรเดอร์ถึงร้านแล้ว',
+    'picked_up' => 'กำลังไปส่งลูกค้า',
+    'delivered' => 'ส่งสำเร็จ',
+    'expired' => 'ไม่มีไรเดอร์รับงาน',
+    'cancelled' => 'ยกเลิกงานไรเดอร์แล้ว',
+    _ => status,
+  };
 
   @override
   List<Object?> get props => [id, status, riderName, riderPhone];
@@ -117,27 +117,27 @@ class ShopOrder extends Equatable {
   });
 
   factory ShopOrder.fromJson(Json j) => ShopOrder(
-        id: asInt(j['id']),
-        status: asString(j['status']),
-        type: asString(j['orderType']),
-        total: asInt(j['totalAmount']),
-        createdAt: asDate(j['createdAt']),
-        table: asStringOrNull(j['tableNumber']),
-        takeaway: j['diningOption'] == 'takeaway',
-        address: asStringOrNull(j['address']),
-        lat: asDouble(j['deliveryLatitude']),
-        lng: asDouble(j['deliveryLongitude']),
-        scheduledAt: asDate(j['deliveryTime']),
-        roundTime: asStringOrNull(asJson(j['deliveryRound'])['time']),
-        remark: asStringOrNull(j['remark']),
-        slipUrl: asStringOrNull(j['paymentSlipUrl']),
-        customer: asStringOrNull(asJson(j['user'])['displayName']) ?? asStringOrNull(j['guestName']),
-        phone: asStringOrNull(j['contactPhone']),
-        deliveryFee: asInt(j['deliveryFee']),
-        discount: asInt(j['discountTotal']),
-        job: j['deliveryJob'] == null ? null : RiderJob.fromJson(asJson(j['deliveryJob'])),
-        lines: asJsonList(j['items']).map(OrderLine.fromJson).toList(),
-      );
+    id: asInt(j['id']),
+    status: asString(j['status']),
+    type: asString(j['orderType']),
+    total: asInt(j['totalAmount']),
+    createdAt: asDate(j['createdAt']),
+    table: asStringOrNull(j['tableNumber']),
+    takeaway: j['diningOption'] == 'takeaway',
+    address: asStringOrNull(j['address']),
+    lat: asDouble(j['deliveryLatitude']),
+    lng: asDouble(j['deliveryLongitude']),
+    scheduledAt: asDate(j['deliveryTime']),
+    roundTime: asStringOrNull(asJson(j['deliveryRound'])['time']),
+    remark: asStringOrNull(j['remark']),
+    slipUrl: asStringOrNull(j['paymentSlipUrl']),
+    customer: asStringOrNull(asJson(j['user'])['displayName']) ?? asStringOrNull(j['guestName']),
+    phone: asStringOrNull(j['contactPhone']),
+    deliveryFee: asInt(j['deliveryFee']),
+    discount: asInt(j['discountTotal']),
+    job: j['deliveryJob'] == null ? null : RiderJob.fromJson(asJson(j['deliveryJob'])),
+    lines: asJsonList(j['items']).map(OrderLine.fromJson).toList(),
+  );
 
   final int id;
   final String status;
@@ -164,19 +164,19 @@ class ShopOrder extends Equatable {
   bool get isDone => status == 'completed' || status == 'rejected';
 
   String get typeLabel => switch (type) {
-        'delivery' => 'จัดส่ง',
-        'pickup' => 'มารับเอง',
-        _ => table == null ? 'ทานที่ร้าน' : 'โต๊ะ $table${takeaway ? ' · ใส่กล่อง' : ''}',
-      };
+    'delivery' => 'จัดส่ง',
+    'pickup' => 'มารับเอง',
+    _ => table == null ? 'ทานที่ร้าน' : 'โต๊ะ $table${takeaway ? ' · ใส่กล่อง' : ''}',
+  };
 
   /// The next kitchen step, or null when there is none.
   (String status, String label)? get next => switch (status) {
-        'pending' => ('accepted', 'รับออเดอร์'),
-        'accepted' => ('preparing', 'เริ่มทำ'),
-        'preparing' => ('ready', isDelivery ? 'พร้อมส่ง (เรียกไรเดอร์)' : 'พร้อมแล้ว'),
-        'ready' => ('completed', isDelivery ? 'ปิดออเดอร์ (ส่งเอง)' : 'เสร็จสิ้น'),
-        _ => null,
-      };
+    'pending' => ('accepted', 'รับออเดอร์'),
+    'accepted' => ('preparing', 'เริ่มทำ'),
+    'preparing' => ('ready', isDelivery ? 'พร้อมส่ง (เรียกไรเดอร์)' : 'พร้อมแล้ว'),
+    'ready' => ('completed', isDelivery ? 'ปิดออเดอร์ (ส่งเอง)' : 'เสร็จสิ้น'),
+    _ => null,
+  };
 
   /// Closing by hand while a rider is wanted or on the way is unusual: it gets a quieter button and a question.
   bool get riderPending => job != null && (job!.isSearching || riderHasIt);
@@ -201,7 +201,10 @@ class OrdersView extends Equatable {
   const OrdersView(this.orders, this.summary);
   final List<ShopOrder> orders;
   final DaySummary? summary;
-  Set<int> get pendingIds => {for (final o in orders) if (o.status == 'pending') o.id};
+  Set<int> get pendingIds => {
+    for (final o in orders)
+      if (o.status == 'pending') o.id,
+  };
   @override
   List<Object?> get props => [orders, summary];
 }
@@ -210,14 +213,14 @@ class Bill extends Equatable {
   const Bill({required this.id, required this.status, required this.total, this.table, this.openedAt, this.orderCount = 0, this.stale = false});
 
   factory Bill.fromJson(Json j) => Bill(
-        id: asInt(j['id']),
-        status: asString(j['status']),
-        total: asInt(j['totalAmount']),
-        table: asStringOrNull(j['tableNumber']),
-        openedAt: asDate(j['openedAt']),
-        orderCount: asInt(asJson(j['_count'])['orders']),
-        stale: asBool(j['stale']),
-      );
+    id: asInt(j['id']),
+    status: asString(j['status']),
+    total: asInt(j['totalAmount']),
+    table: asStringOrNull(j['tableNumber']),
+    openedAt: asDate(j['openedAt']),
+    orderCount: asInt(asJson(j['_count'])['orders']),
+    stale: asBool(j['stale']),
+  );
 
   final int id;
   final String status;
@@ -236,10 +239,7 @@ class Bill extends Equatable {
 
 class BillDetail extends Equatable {
   const BillDetail(this.bill, this.lines);
-  factory BillDetail.fromJson(Json j) => BillDetail(
-        Bill.fromJson(j),
-        [for (final o in asJsonList(j['orders'])) ...asJsonList(o['items']).map(OrderLine.fromJson)],
-      );
+  factory BillDetail.fromJson(Json j) => BillDetail(Bill.fromJson(j), [for (final o in asJsonList(j['orders'])) ...asJsonList(o['items']).map(OrderLine.fromJson)]);
   final Bill bill;
   final List<OrderLine> lines;
   @override
@@ -263,19 +263,19 @@ class MenuEntry extends Equatable {
   });
 
   factory MenuEntry.fromJson(Json j) => MenuEntry(
-        id: asInt(j['id']),
-        name: asString(j['name']),
-        price: asInt(j['basePrice']),
-        available: asBool(j['isAvailable'], true),
-        category: asStringOrNull(asJson(j['category'])['name']),
-        categoryId: j['categoryId'] == null ? null : asInt(j['categoryId']),
-        description: asStringOrNull(j['description']),
-        imageUrl: asStringOrNull(j['imageUrl']),
-        pricingMode: asString(j['pricingMode'], 'flat'),
-        priceSteps: [for (final s in asJsonList(j['priceSteps'])) (qty: asInt(s['stepQty']), price: asInt(s['stepPrice']))],
-        optionGroupIds: [for (final id in (j['optionGroupIds'] as List?) ?? const []) asInt(id)],
-        sortOrder: asInt(j['sortOrder']),
-      );
+    id: asInt(j['id']),
+    name: asString(j['name']),
+    price: asInt(j['basePrice']),
+    available: asBool(j['isAvailable'], true),
+    category: asStringOrNull(asJson(j['category'])['name']),
+    categoryId: j['categoryId'] == null ? null : asInt(j['categoryId']),
+    description: asStringOrNull(j['description']),
+    imageUrl: asStringOrNull(j['imageUrl']),
+    pricingMode: asString(j['pricingMode'], 'flat'),
+    priceSteps: [for (final s in asJsonList(j['priceSteps'])) (qty: asInt(s['stepQty']), price: asInt(s['stepPrice']))],
+    optionGroupIds: [for (final id in (j['optionGroupIds'] as List?) ?? const []) asInt(id)],
+    sortOrder: asInt(j['sortOrder']),
+  );
   final int id;
   final String name;
   final int price;
@@ -318,14 +318,14 @@ class OptionItem extends Equatable {
 class OptionGroup extends Equatable {
   const OptionGroup({required this.id, required this.name, this.required = false, this.min = 0, this.max = 1, this.items = const [], this.usedByMenus = 0});
   factory OptionGroup.fromJson(Json j) => OptionGroup(
-        id: asInt(j['id']),
-        name: asString(j['name']),
-        required: asBool(j['isRequired']),
-        min: asInt(j['minSelect']),
-        max: asInt(j['maxSelect'], 1),
-        items: asJsonList(j['items']).map(OptionItem.fromJson).toList(),
-        usedByMenus: asInt(j['usedByMenus']),
-      );
+    id: asInt(j['id']),
+    name: asString(j['name']),
+    required: asBool(j['isRequired']),
+    min: asInt(j['minSelect']),
+    max: asInt(j['maxSelect'], 1),
+    items: asJsonList(j['items']).map(OptionItem.fromJson).toList(),
+    usedByMenus: asInt(j['usedByMenus']),
+  );
   final int id;
   final String name;
   final bool required;

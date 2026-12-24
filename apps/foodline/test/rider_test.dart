@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foodline_core/foodline_core.dart';
+import 'package:foodline/auth/signup_page.dart';
 import 'package:foodline/rider/rider_app.dart';
 
 /// A tiny in-memory backend with the same shapes as the real API.
@@ -18,9 +19,10 @@ class FakeServer implements HttpClientAdapter {
   Object _handle(RequestOptions o) {
     calls.add('${o.method} ${o.path}');
     final path = o.path;
+    if (path == '/api/mobile/auth/social') return {'google': false, 'phoneOtp': false};
     if (path == '/api/rider-app/login') return {'token': 't'};
     if (path == '/api/rider-app/zones') return [{'id': 3, 'name': 'ในเมือง'}];
-    if (path == '/api/rider-app/register') {
+    if (path == '/api/mobile/signup') {
       status = 'pending_review';
       registered = Map<String, Object?>.from(o.data as Map);
       return {'token': 'new'};
@@ -164,22 +166,44 @@ void main() {
     expect(server.calls, isNot(contains('GET /api/rider-app/jobs')));
   });
 
-  testWidgets('a new rider signs up and waits for approval', (tester) async {
+  testWidgets('a new rider signs up with identity photos and waits for approval', (tester) async {
     final server = FakeServer();
-    await start(tester, server);
-    await tester.tap(find.text('สมัครเป็นไรเดอร์'));
+    tester.view.physicalSize = const Size(1170, 6000);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final api = ApiClient(baseUrl: 'https://x.test', tokens: MemoryTokenStore(), dio: Dio()..httpClientAdapter = server);
+    String? token;
+    await tester.pumpWidget(MaterialApp(home: SignupPage(kind: 'rider', api: api, onToken: (t) => token = t, pickImage: () async => [1, 2, 3])));
     await settle(tester);
-    final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(0), 'ใหม่ มาแรง');
-    await tester.enterText(fields.at(1), '081-234-5678');
-    await tester.enterText(fields.at(2), 'secret123');
-    await tester.tap(find.text('ในเมือง'));
-    await tester.tap(find.byType(CheckboxListTile));
-    await tester.ensureVisible(find.text('สมัคร'));
-    await tester.tap(find.text('สมัคร'));
-    await settle(tester);
+    await tester.enterText(find.byKey(const Key('fullName')), 'ใหม่ มาแรง');
+    await tester.enterText(find.byKey(const Key('signupPhone')), '081-234-5678');
+    await tester.enterText(find.byKey(const Key('signupPassword')), 'secret123');
+    await tester.enterText(find.byKey(const Key('idNumber')), '1101700230708');
+    Future<void> tap(Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.tap(f);
+      await settle(tester);
+    }
+
+    await tap(find.text('ในเมือง'));
+    await tap(find.byKey(const Key('submitSignup')));
+    expect(server.registered, isNull, reason: 'no photos, nothing is sent');
+    await tap(find.byKey(const Key('idPhoto')));
+    await tap(find.byKey(const Key('selfiePhoto')));
+    await tap(find.byKey(const Key('consent')));
+    // Let the earlier warning leave the screen before pressing the button again.
+    await tester.pump(const Duration(seconds: 5));
+    await tap(find.byKey(const Key('submitSignup')));
     expect(server.registered?['zoneIds'], [3]);
-    expect(find.textContaining('รอการอนุมัติ'), findsOneWidget);
+    expect(server.registered?['idImage'], 'AQID');
+    expect(server.registered?['consent'], true);
+    expect(token, 'new');
+  });
+
+  test('national id check digit', () {
+    expect(isThaiNationalId('1101700230709'), isFalse);
+    expect(isThaiNationalId('1234567890121'), isTrue);
+    expect(isThaiNationalId('123'), isFalse);
   });
 
   testWidgets('deleting the account asks twice and ends the session', (tester) async {

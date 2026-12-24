@@ -7,23 +7,30 @@ import '../data/models.dart';
 import '../data/store_repository.dart';
 import 'orders_page.dart';
 
-class BillsPage extends StatelessWidget {
+class BillsPage extends StatefulWidget {
   const BillsPage({super.key, required this.shop});
   final Shop shop;
+
+  @override
+  State<BillsPage> createState() => _BillsPageState();
+}
+
+class _BillsPageState extends State<BillsPage> {
+  String _query = '';
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) {
         final repo = context.read<StoreRepository>();
-        return PollBloc<List<Bill>>(() => repo.bills(shop.id), interval: const Duration(seconds: 15));
+        return PollBloc<List<Bill>>(() => repo.bills(widget.shop.id), interval: const Duration(seconds: 15));
       },
       child: Scaffold(
-        appBar: AppBar(title: const Text('โต๊ะและบิล')),
+        appBar: SearchAppBar(title: const Text('โต๊ะและบิล'), onSearch: (q) => setState(() => _query = q)),
         body: PollView<List<Bill>>(
           builder: (context, all, _) {
             // Tables asking for the bill come first.
-            final bills = [...all]..sort((a, b) => (b.wantsBill ? 1 : 0).compareTo(a.wantsBill ? 1 : 0));
+            final bills = all.where((b) => matchesSearch(_query, ['โต๊ะ ${b.table}'])).toList()..sort((a, b) => (b.wantsBill ? 1 : 0).compareTo(a.wantsBill ? 1 : 0));
             if (bills.isEmpty) return const MessageView(icon: Icons.table_restaurant, message: 'ไม่มีโต๊ะที่เปิดบิลอยู่');
             return ListView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -64,7 +71,9 @@ class BillPage extends StatelessWidget {
       },
       child: Scaffold(
         appBar: AppBar(title: const Text('บิล')),
-        body: PollView<BillDetail>(builder: (context, detail, busy) => _BillBody(detail: detail, busy: busy.isNotEmpty)),
+        body: PollView<BillDetail>(
+          builder: (context, detail, busy) => _BillBody(detail: detail, busy: busy.isNotEmpty),
+        ),
       ),
     );
   }

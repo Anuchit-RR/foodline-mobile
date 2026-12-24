@@ -44,6 +44,10 @@ dependencies:
   dio: ^5.11.1
   wakelock_plus: ^1.8.2
   bloc: ^9.2.3
+  qr_flutter: ^4.1.0
+  firebase_auth: ^6.7.1
+  flutter_line_sdk: ^3.0.1
+  firebase_core: ^4.0.0
 
 dev_dependencies:
   flutter_test:

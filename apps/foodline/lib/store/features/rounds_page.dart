@@ -47,9 +47,7 @@ class _RoundsPageState extends State<RoundsPage> {
     try {
       final data = await context.read<StoreRepository>().deliveryRounds(widget.shopId);
       if (!mounted) return;
-      setState(() => _rounds = [
-            for (final r in data) _Round(asInt(r['id']), asString(r['time']), TextEditingController(text: asString(r['label'])), asBool(r['isActive'], true)),
-          ]);
+      setState(() => _rounds = [for (final r in data) _Round(asInt(r['id']), asString(r['time']), TextEditingController(text: asString(r['label'])), asBool(r['isActive'], true))]);
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
     }
@@ -84,49 +82,51 @@ class _RoundsPageState extends State<RoundsPage> {
   Widget build(BuildContext context) {
     final rounds = _rounds;
     return Scaffold(
-      appBar: AppBar(title: const Text('รอบจัดส่ง'), actions: [if (rounds != null) IconButton(tooltip: 'เพิ่มรอบ', icon: const Icon(Icons.add), onPressed: _add)]),
+      appBar: AppBar(
+        title: const Text('รอบจัดส่ง'),
+        actions: [if (rounds != null) IconButton(tooltip: 'เพิ่มรอบ', icon: const Icon(Icons.add), onPressed: _add)],
+      ),
       body: rounds == null
           ? (_error != null ? MessageView(icon: Icons.cloud_off, message: _error!, onRetry: _load) : const Center(child: CircularProgressIndicator()))
           : rounds.isEmpty
-              ? const MessageView(icon: Icons.schedule, message: 'ยังไม่มีรอบจัดส่ง กด + เพื่อเพิ่ม')
-              : ListView(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  children: [
-                    for (final r in rounds)
-                      Card(
-                        key: ObjectKey(r),
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Column(
+          ? const MessageView(icon: Icons.schedule, message: 'ยังไม่มีรอบจัดส่ง กด + เพื่อเพิ่ม')
+          : ListView(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              children: [
+                for (final r in rounds)
+                  Card(
+                    key: ObjectKey(r),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        children: [
+                          Row(
                             children: [
-                              Row(
-                                children: [
-                                  OutlinedButton.icon(
-                                    onPressed: () async {
-                                      final time = await pickTime(context, r.time);
-                                      if (time != null) setState(() => r.time = time);
-                                    },
-                                    icon: const Icon(Icons.schedule),
-                                    label: Text(r.time),
-                                  ),
-                                  const Spacer(),
-                                  const Text('ใช้งาน'),
-                                  Switch(value: r.active, onChanged: (on) => setState(() => r.active = on)),
-                                  IconButton(
-                                    tooltip: 'ลบรอบ',
-                                    icon: const Icon(Icons.delete_outline),
-                                    onPressed: () => setState(() => rounds.remove(r)),
-                                  ),
-                                ],
+                              OutlinedButton.icon(
+                                onPressed: () async {
+                                  final time = await pickTime(context, r.time);
+                                  if (time != null) setState(() => r.time = time);
+                                },
+                                icon: const Icon(Icons.schedule),
+                                label: Text(r.time),
                               ),
-                              const SizedBox(height: 8),
-                              TextField(controller: r.label, decoration: const InputDecoration(labelText: 'ชื่อรอบ (ไม่บังคับ)')),
+                              const Spacer(),
+                              const Text('ใช้งาน'),
+                              Switch(value: r.active, onChanged: (on) => setState(() => r.active = on)),
+                              IconButton(tooltip: 'ลบรอบ', icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => rounds.remove(r))),
                             ],
                           ),
-                        ),
+                          const SizedBox(height: 8),
+                          TextField(
+                            controller: r.label,
+                            decoration: const InputDecoration(labelText: 'ชื่อรอบ (ไม่บังคับ)'),
+                          ),
+                        ],
                       ),
-                  ],
-                ),
+                    ),
+                  ),
+              ],
+            ),
       bottomNavigationBar: rounds == null ? null : SaveBar(saving: _saving, onSave: _save),
     );
   }

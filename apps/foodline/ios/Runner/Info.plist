@@ -22,6 +22,22 @@
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>line3rdp.$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+				<string>app-1-805048174961-ios-c5fe749660dba18923ced0</string>
+			</array>
+		</dict>
+	</array>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>lineauth2</string>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
@@ -34,9 +50,9 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>ใช้ถ่ายรูปสลิปโอนเงินเพื่อปิดบิล</string>
+	<string>ใช้ถ่ายรูปสลิปโอนเงิน รูปเมนู และรูปบัตรประชาชนเพื่อยืนยันตัวตนตอนสมัคร</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>ใช้เลือกรูปสลิปโอนเงินเพื่อปิดบิล</string>
+	<string>ใช้เลือกรูปสลิปโอนเงิน รูปเมนู และรูปบัตรประชาชน</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

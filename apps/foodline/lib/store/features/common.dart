@@ -56,8 +56,8 @@ class _ImageFieldState extends State<ImageField> {
             child: _uploading
                 ? const CircularProgressIndicator()
                 : url == null
-                    ? Icon(Icons.image_outlined, size: 48, color: scheme.onSurfaceVariant)
-                    : Image.network(url, width: double.infinity, height: 180, fit: BoxFit.cover, errorBuilder: (_, _, _) => const Icon(Icons.broken_image)),
+                ? Icon(Icons.image_outlined, size: 48, color: scheme.onSurfaceVariant)
+                : Image.network(url, width: double.infinity, height: 180, fit: BoxFit.cover, errorBuilder: (_, _, _) => const Icon(Icons.broken_image)),
           ),
         ),
         Wrap(
@@ -82,9 +82,9 @@ class SaveBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: FilledButton(onPressed: saving ? null : onSave, child: Text(saving ? 'กำลังบันทึก...' : label)),
-        ),
-      );
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      child: FilledButton(onPressed: saving ? null : onSave, child: Text(saving ? 'กำลังบันทึก...' : label)),
+    ),
+  );
 }

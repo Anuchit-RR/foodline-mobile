@@ -18,5 +18,5 @@ class RiderRepository {
   /// Returns the new session token.
   Future<String> register(Json form) async => asString(asJson(await api.post('/api/rider-app/register', form))['token']);
 
-  Future<void> deleteAccount(String password) async => api.delete('/api/rider-app/me', {'password': password});
+  Future<void> deleteAccount(Json proof) async => api.delete('/api/rider-app/me', proof);
 }

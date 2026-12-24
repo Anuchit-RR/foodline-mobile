@@ -22,20 +22,22 @@ class Rider extends Equatable {
     this.suspendedReason,
     this.completedJobs = 0,
     this.totalFee = 0,
+    this.social = false,
   });
 
   factory Rider.fromJson(Json j) => Rider(
-        id: asInt(j['id']),
-        name: asString(j['displayName']),
-        phone: asString(j['phone']),
-        status: asString(j['status']),
-        isOnline: asBool(j['isOnline']),
-        currentZoneId: j['currentZoneId'] == null ? null : asInt(j['currentZoneId']),
-        suspendedReason: asStringOrNull(j['suspendedReason']),
-        zones: asJsonList(j['zones']).map(Zone.fromJson).toList(),
-        completedJobs: asInt(j['completedJobs']),
-        totalFee: asInt(j['totalDeliveryFee']),
-      );
+    id: asInt(j['id']),
+    name: asString(j['displayName']),
+    phone: asString(j['phone']),
+    status: asString(j['status']),
+    isOnline: asBool(j['isOnline']),
+    currentZoneId: j['currentZoneId'] == null ? null : asInt(j['currentZoneId']),
+    suspendedReason: asStringOrNull(j['suspendedReason']),
+    zones: asJsonList(j['zones']).map(Zone.fromJson).toList(),
+    completedJobs: asInt(j['completedJobs']),
+    totalFee: asInt(j['totalDeliveryFee']),
+    social: asBool(j['social']),
+  );
 
   final int id;
   final String name;
@@ -45,6 +47,8 @@ class Rider extends Equatable {
   final int? currentZoneId;
   final String? suspendedReason;
   final List<Zone> zones;
+  /// Signed in with Google, LINE and so on, so may not have a password.
+  final bool social;
   final int completedJobs;
   final int totalFee;
 
@@ -58,15 +62,15 @@ class Offer extends Equatable {
   const Offer({required this.jobId, required this.storeName, required this.address, required this.fee, this.distanceKm, this.itemCount = 0, this.zoneName, this.sentAt});
 
   factory Offer.fromJson(Json j) => Offer(
-        jobId: asInt(j['jobId']),
-        storeName: asString(j['storeName']),
-        address: asString(j['address'], '-'),
-        fee: asInt(j['fee']),
-        distanceKm: asDouble(j['distanceKm']),
-        itemCount: asInt(j['itemCount']),
-        zoneName: asStringOrNull(j['zoneName']),
-        sentAt: asDate(j['sentAt']),
-      );
+    jobId: asInt(j['jobId']),
+    storeName: asString(j['storeName']),
+    address: asString(j['address'], '-'),
+    fee: asInt(j['fee']),
+    distanceKm: asDouble(j['distanceKm']),
+    itemCount: asInt(j['itemCount']),
+    zoneName: asStringOrNull(j['zoneName']),
+    sentAt: asDate(j['sentAt']),
+  );
 
   final int jobId;
   final String storeName;
@@ -171,10 +175,7 @@ class ActiveJob extends Equatable {
 
 class JobsView extends Equatable {
   const JobsView({this.current, this.offers = const []});
-  factory JobsView.fromJson(Json j) => JobsView(
-        current: j['current'] == null ? null : ActiveJob.fromJson(asJson(j['current'])),
-        offers: asJsonList(j['offers']).map(Offer.fromJson).toList(),
-      );
+  factory JobsView.fromJson(Json j) => JobsView(current: j['current'] == null ? null : ActiveJob.fromJson(asJson(j['current'])), offers: asJsonList(j['offers']).map(Offer.fromJson).toList());
   final ActiveJob? current;
   final List<Offer> offers;
   @override
@@ -203,9 +204,7 @@ class History extends Equatable {
       todayFee: asInt(today['fee']),
       weekJobs: asInt(week['jobs']),
       weekFee: asInt(week['fee']),
-      jobs: asJsonList(j['jobs'])
-          .map((d) => Delivered(asInt(d['orderId']), asString(d['storeName']), asString(d['address'], '-'), asInt(d['fee']), asDate(d['deliveredAt'])))
-          .toList(),
+      jobs: asJsonList(j['jobs']).map((d) => Delivered(asInt(d['orderId']), asString(d['storeName']), asString(d['address'], '-'), asInt(d['fee']), asDate(d['deliveredAt']))).toList(),
     );
   }
 

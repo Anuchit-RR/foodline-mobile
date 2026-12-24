@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:foodline_core/foodline_core.dart';
 
+import '../../auth/social.dart';
+
 import '../data/models.dart';
 import '../data/rider_repository.dart';
 
@@ -14,10 +16,12 @@ class AccountPage extends StatelessWidget {
     final repo = context.read<RiderRepository>();
     final ok = await confirm(context, title: 'ลบบัญชีถาวร?', body: 'ข้อมูลส่วนตัวจะถูกลบและกู้คืนไม่ได้', ok: 'ลบบัญชี', danger: true);
     if (!ok || !context.mounted) return;
-    final password = await askText(context, title: 'ใส่รหัสผ่านเพื่อยืนยัน', obscure: true, ok: 'ลบบัญชี');
-    if (password == null) return;
+    final answer = rider.social
+        ? await askText(context, title: 'พิมพ์คำว่า ลบบัญชี เพื่อยืนยัน', ok: 'ลบบัญชี')
+        : await askText(context, title: 'ใส่รหัสผ่านเพื่อยืนยัน', obscure: true, ok: 'ลบบัญชี');
+    if (answer == null) return;
     try {
-      await repo.deleteAccount(password);
+      await repo.deleteAccount(rider.social ? {'confirm': answer.trim()} : {'password': answer});
       auth.add(AuthLogoutRequested(message: 'ลบบัญชีเรียบร้อยแล้ว'));
     } on ApiException catch (e) {
       if (context.mounted) showMessage(context, e.message);
@@ -34,10 +38,10 @@ class AccountPage extends StatelessWidget {
           ListTile(leading: const Icon(Icons.person), title: Text(rider.name), subtitle: Text(rider.phone)),
           ListTile(leading: const Icon(Icons.map), title: const Text('โซนที่รับงาน'), subtitle: Text(rider.zones.map((z) => z.name).join(', '))),
           ListTile(leading: const Icon(Icons.check_circle), title: const Text('ส่งสำเร็จทั้งหมด'), subtitle: Text('${rider.completedJobs} งาน · ${baht(rider.totalFee)}')),
-          if (!push.isAvailable)
-            const ListTile(leading: Icon(Icons.notifications_off), title: Text('แอปรุ่นนี้ยังไม่ได้ตั้งค่าแจ้งเตือน'), subtitle: Text('ต้องเปิดแอปค้างไว้จึงจะเห็นงานใหม่')),
+          if (!push.isAvailable) const ListTile(leading: Icon(Icons.notifications_off), title: Text('แอปรุ่นนี้ยังไม่ได้ตั้งค่าแจ้งเตือน'), subtitle: Text('ต้องเปิดแอปค้างไว้จึงจะเห็นงานใหม่')),
           if (push.isAvailable) PushTestTile(push: push),
           ListTile(leading: const Icon(Icons.privacy_tip), title: const Text('นโยบายความเป็นส่วนตัว'), onTap: () => openUrl('${AppConfig.apiBaseUrl}/privacy')),
+          SocialLinks(kind: 'rider', api: context.read<RiderRepository>().api),
           const Divider(),
           ListTile(
             leading: const Icon(Icons.logout),

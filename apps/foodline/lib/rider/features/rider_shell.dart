@@ -60,10 +60,7 @@ class _RiderShellState extends State<RiderShell> with WidgetsBindingObserver {
     return BlocProvider(
       // Fast while waiting for work; slower when off, in case a job is still running.
       key: ValueKey(rider.isOnline),
-      create: (context) => PollBloc<JobsView>(
-        context.read<RiderRepository>().jobs,
-        interval: Duration(seconds: rider.isOnline ? 10 : 30),
-      ),
+      create: (context) => PollBloc<JobsView>(context.read<RiderRepository>().jobs, interval: Duration(seconds: rider.isOnline ? 10 : 30)),
       child: Scaffold(
         body: IndexedStack(
           index: _tab,
@@ -104,11 +101,7 @@ class _PendingPage extends StatelessWidget {
         title: Text(rider.name),
         actions: [IconButton(tooltip: 'ออกจากระบบ', icon: const Icon(Icons.logout), onPressed: () => auth.add(AuthLogoutRequested()))],
       ),
-      body: MessageView(
-        icon: icon,
-        message: rider.suspendedReason == null ? text : '$text\n${rider.suspendedReason}',
-        onRetry: () => auth.add(AuthProfileRefreshed()),
-      ),
+      body: MessageView(icon: icon, message: rider.suspendedReason == null ? text : '$text\n${rider.suspendedReason}', onRetry: () => auth.add(AuthProfileRefreshed())),
     );
   }
 }

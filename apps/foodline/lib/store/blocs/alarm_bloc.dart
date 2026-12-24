@@ -33,12 +33,8 @@ class AlarmState extends Equatable {
   /// In the background the push notification makes the noise instead.
   bool get ringing => soundOn && foreground && pending.difference(acknowledged).isNotEmpty;
 
-  AlarmState copyWith({Set<int>? pending, Set<int>? acknowledged, bool? soundOn, bool? foreground}) => AlarmState(
-        pending: pending ?? this.pending,
-        acknowledged: acknowledged ?? this.acknowledged,
-        soundOn: soundOn ?? this.soundOn,
-        foreground: foreground ?? this.foreground,
-      );
+  AlarmState copyWith({Set<int>? pending, Set<int>? acknowledged, bool? soundOn, bool? foreground}) =>
+      AlarmState(pending: pending ?? this.pending, acknowledged: acknowledged ?? this.acknowledged, soundOn: soundOn ?? this.soundOn, foreground: foreground ?? this.foreground);
 
   @override
   List<Object?> get props => [pending, acknowledged, soundOn, foreground];

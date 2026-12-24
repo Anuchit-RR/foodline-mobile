@@ -45,7 +45,10 @@ class _Body extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: 24),
       children: [
-        ListTile(title: Text(order.typeLabel, style: theme.textTheme.titleLarge), subtitle: Text(dayAndClock(order.createdAt))),
+        ListTile(
+          title: Text(order.typeLabel, style: theme.textTheme.titleLarge),
+          subtitle: Text(dayAndClock(order.createdAt)),
+        ),
         if (order.customer != null || order.phone != null)
           ListTile(
             leading: const Icon(Icons.person),
@@ -57,7 +60,10 @@ class _Body extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.place),
             title: Text(order.address!),
-            trailing: IconButton.filledTonal(icon: const Icon(Icons.navigation), onPressed: () => navigateTo(lat: order.lat, lng: order.lng, address: order.address)),
+            trailing: IconButton.filledTonal(
+              icon: const Icon(Icons.navigation),
+              onPressed: () => navigateTo(lat: order.lat, lng: order.lng, address: order.address),
+            ),
           ),
         Card(
           child: Padding(
@@ -115,7 +121,11 @@ class _Body extends StatelessWidget {
                 const ListTile(title: Text('สลิปการโอน'), subtitle: Text('แตะรูปเพื่อเปิดขนาดเต็ม')),
                 InkWell(
                   onTap: () => openUrl(order.slipUrl!),
-                  child: Image.network(order.slipUrl!, height: 320, errorBuilder: (_, _, _) => const Padding(padding: EdgeInsets.all(24), child: Text('โหลดรูปไม่ได้'))),
+                  child: Image.network(
+                    order.slipUrl!,
+                    height: 320,
+                    errorBuilder: (_, _, _) => const Padding(padding: EdgeInsets.all(24), child: Text('โหลดรูปไม่ได้')),
+                  ),
                 ),
               ],
             ),
@@ -127,11 +137,7 @@ class _Body extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (next != null)
-                  NextStepButton(
-                    quiet: order.status == 'ready' && order.riderPending,
-                    onPressed: busy ? null : () => changeOrderStatus(context, orders, order, next.$1),
-                    child: Text(next.$2),
-                  ),
+                  NextStepButton(quiet: order.status == 'ready' && order.riderPending, onPressed: busy ? null : () => changeOrderStatus(context, orders, order, next.$1), child: Text(next.$2)),
                 TextButton(
                   onPressed: busy ? null : () => changeOrderStatus(context, orders, order, 'rejected'),
                   style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
@@ -154,6 +160,11 @@ class _Sum extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = strong ? Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold) : null;
-    return Row(children: [Expanded(child: Text(label, style: style)), Text(value, style: style)]);
+    return Row(
+      children: [
+        Expanded(child: Text(label, style: style)),
+        Text(value, style: style),
+      ],
+    );
   }
 }

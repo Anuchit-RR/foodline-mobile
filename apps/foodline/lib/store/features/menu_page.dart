@@ -36,29 +36,26 @@ class _MenuPageState extends State<MenuPage> {
           }
 
           return Scaffold(
-            appBar: AppBar(title: const Text('เมนู')),
+            appBar: SearchAppBar(title: const Text('เมนู'), onSearch: (q) => setState(() => _search = q)),
             floatingActionButton: widget.canEdit ? FloatingActionButton.extended(onPressed: () => edit(null), icon: const Icon(Icons.add), label: const Text('เพิ่มเมนู')) : null,
             body: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                  child: TextField(
-                    decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'ค้นหาเมนู'),
-                    onChanged: (v) => setState(() => _search = v.trim().toLowerCase()),
-                  ),
-                ),
                 Expanded(
                   child: PollView<List<MenuEntry>>(
                     builder: (context, all, busy) {
                       final groups = <String, List<MenuEntry>>{};
-                      for (final m in all.where((m) => m.name.toLowerCase().contains(_search))) {
+                      for (final m in all.where((m) => matchesSearch(_search, [m.name, m.category]))) {
                         (groups[m.category ?? 'ไม่มีหมวดหมู่'] ??= []).add(m);
                       }
                       return ListView(
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: const EdgeInsets.only(bottom: 96),
                         children: [
-                          if (groups.isEmpty) const Padding(padding: EdgeInsets.all(48), child: Center(child: Text('ไม่พบเมนู'))),
+                          if (groups.isEmpty)
+                            const Padding(
+                              padding: EdgeInsets.all(48),
+                              child: Center(child: Text('ไม่พบเมนู')),
+                            ),
                           for (final entry in groups.entries) ...[
                             SectionTitle(entry.key),
                             for (final m in entry.value) _MenuRow(menu: m, busy: busy.contains('menu-${m.id}'), onTap: widget.canEdit ? () => edit(m) : null),

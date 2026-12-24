@@ -20,11 +20,19 @@ class HistoryPage extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Expanded(child: _Total(label: 'วันนี้', fee: h.todayFee, jobs: h.todayJobs)),
-                  Expanded(child: _Total(label: '7 วันล่าสุด', fee: h.weekFee, jobs: h.weekJobs)),
+                  Expanded(
+                    child: _Total(label: 'วันนี้', fee: h.todayFee, jobs: h.todayJobs),
+                  ),
+                  Expanded(
+                    child: _Total(label: '7 วันล่าสุด', fee: h.weekFee, jobs: h.weekJobs),
+                  ),
                 ],
               ),
-              if (h.jobs.isEmpty) const Padding(padding: EdgeInsets.all(32), child: Center(child: Text('ยังไม่มีงานที่ส่งสำเร็จ'))),
+              if (h.jobs.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(32),
+                  child: Center(child: Text('ยังไม่มีงานที่ส่งสำเร็จ')),
+                ),
               for (final j in h.jobs)
                 ListTile(
                   title: Text('${j.storeName} · #${j.orderId}'),
@@ -51,7 +59,13 @@ class _Total extends StatelessWidget {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(children: [Text(label), Text(baht(fee), style: t.headlineMedium), Text('$jobs งาน', style: t.bodySmall)]),
+        child: Column(
+          children: [
+            Text(label),
+            Text(baht(fee), style: t.headlineMedium),
+            Text('$jobs งาน', style: t.bodySmall),
+          ],
+        ),
       ),
     );
   }

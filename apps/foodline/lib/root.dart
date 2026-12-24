@@ -112,15 +112,15 @@ class _Choice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-        clipBehavior: Clip.antiAlias,
-        child: ListTile(
-          contentPadding: const EdgeInsets.all(20),
-          leading: IconBadge(icon, size: 52),
-          title: Text(title, style: Theme.of(context).textTheme.titleLarge),
-          subtitle: Text(detail),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: onTap,
-        ),
-      );
+    margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+    clipBehavior: Clip.antiAlias,
+    child: ListTile(
+      contentPadding: const EdgeInsets.all(20),
+      leading: IconBadge(icon, size: 52),
+      title: Text(title, style: Theme.of(context).textTheme.titleLarge),
+      subtitle: Text(detail),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: onTap,
+    ),
+  );
 }

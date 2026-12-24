@@ -6,39 +6,54 @@ import '../data/models.dart';
 import '../data/store_repository.dart';
 import 'common.dart';
 
-class OptionGroupsPage extends StatelessWidget {
+class OptionGroupsPage extends StatefulWidget {
   const OptionGroupsPage({super.key, required this.shopId});
   final int shopId;
+
+  @override
+  State<OptionGroupsPage> createState() => _OptionGroupsPageState();
+}
+
+class _OptionGroupsPageState extends State<OptionGroupsPage> {
+  String _query = '';
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) {
         final repo = context.read<StoreRepository>();
-        return PollBloc<List<OptionGroup>>(() => repo.optionGroups(shopId));
+        return PollBloc<List<OptionGroup>>(() => repo.optionGroups(widget.shopId));
       },
       child: Builder(
         builder: (context) {
           Future<void> edit(OptionGroup? group) async {
             final bloc = context.read<PollBloc<List<OptionGroup>>>();
-            await openPage<void>(context, OptionGroupEditPage(shopId: shopId, group: group));
+            await openPage<void>(context, OptionGroupEditPage(shopId: widget.shopId, group: group));
             if (!bloc.isClosed) bloc.add(PollRequested());
           }
 
           return Scaffold(
-            appBar: AppBar(title: const Text('กลุ่มตัวเลือก')),
+            appBar: SearchAppBar(title: const Text('กลุ่มตัวเลือก'), onSearch: (q) => setState(() => _query = q)),
             floatingActionButton: FloatingActionButton.extended(onPressed: () => edit(null), icon: const Icon(Icons.add), label: const Text('เพิ่มกลุ่ม')),
             body: PollView<List<OptionGroup>>(
               builder: (context, all, busy) => ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.only(bottom: 96),
                 children: [
-                  if (all.isEmpty) const Padding(padding: EdgeInsets.all(48), child: Center(child: Text('ยังไม่มีกลุ่มตัวเลือก'))),
-                  for (final g in all)
+                  if (all.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.all(48),
+                      child: Center(child: Text('ยังไม่มีกลุ่มตัวเลือก')),
+                    ),
+                  for (final g in all.where((g) => matchesSearch(_query, [g.name, for (final i in g.items) i.name])))
                     Card(
                       child: ListTile(
                         title: Text(g.name),
-                        subtitle: Text('${g.required ? 'บังคับเลือก' : 'ไม่บังคับ'} · เลือกได้ ${g.max} · ใช้กับ ${g.usedByMenus} เมนู\n${g.items.map((i) => i.name).join(', ')}', maxLines: 3, overflow: TextOverflow.ellipsis),
+                        subtitle: Text(
+                          '${g.required ? 'บังคับเลือก' : 'ไม่บังคับ'} · เลือกได้ ${g.max} · ใช้กับ ${g.usedByMenus} เมนู\n${g.items.map((i) => i.name).join(', ')}',
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                         isThreeLine: true,
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => edit(g),
@@ -55,11 +70,7 @@ class OptionGroupsPage extends StatelessWidget {
 }
 
 class _ItemDraft {
-  _ItemDraft([OptionItem? item])
-      : id = item?.id,
-        name = TextEditingController(text: item?.name),
-        price = TextEditingController(text: '${item?.priceDelta ?? 0}'),
-        available = item?.available ?? true;
+  _ItemDraft([OptionItem? item]) : id = item?.id, name = TextEditingController(text: item?.name), price = TextEditingController(text: '${item?.priceDelta ?? 0}'), available = item?.available ?? true;
   final int? id;
   final TextEditingController name;
   final TextEditingController price;
@@ -153,13 +164,28 @@ class _OptionGroupEditPageState extends State<OptionGroupEditPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TextField(controller: _name, decoration: const InputDecoration(labelText: 'ชื่อกลุ่ม เช่น ระดับความเผ็ด')),
+            TextField(
+              controller: _name,
+              decoration: const InputDecoration(labelText: 'ชื่อกลุ่ม เช่น ระดับความเผ็ด'),
+            ),
             SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('บังคับให้ลูกค้าเลือก'), value: _required, onChanged: (v) => setState(() => _required = v)),
             Row(
               children: [
-                Expanded(child: TextField(controller: _min, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'เลือกอย่างน้อย'))),
+                Expanded(
+                  child: TextField(
+                    controller: _min,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(labelText: 'เลือกอย่างน้อย'),
+                  ),
+                ),
                 const SizedBox(width: 12),
-                Expanded(child: TextField(controller: _max, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'เลือกได้สูงสุด'))),
+                Expanded(
+                  child: TextField(
+                    controller: _max,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(labelText: 'เลือกได้สูงสุด'),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 16),
@@ -174,9 +200,22 @@ class _OptionGroupEditPageState extends State<OptionGroupEditPage> {
                     children: [
                       Row(
                         children: [
-                          Expanded(flex: 3, child: TextField(controller: item.name, decoration: const InputDecoration(labelText: 'ชื่อ'))),
+                          Expanded(
+                            flex: 3,
+                            child: TextField(
+                              controller: item.name,
+                              decoration: const InputDecoration(labelText: 'ชื่อ'),
+                            ),
+                          ),
                           const SizedBox(width: 8),
-                          Expanded(flex: 2, child: TextField(controller: item.price, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'ราคาเพิ่ม'))),
+                          Expanded(
+                            flex: 2,
+                            child: TextField(
+                              controller: item.price,
+                              keyboardType: TextInputType.number,
+                              decoration: const InputDecoration(labelText: 'ราคาเพิ่ม'),
+                            ),
+                          ),
                         ],
                       ),
                       Row(
