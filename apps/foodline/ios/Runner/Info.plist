@@ -49,6 +49,10 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>ใช้เชื่อมต่อเครื่องพิมพ์ใบเสร็จ</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>ใช้ส่งใบเสร็จไปเครื่องพิมพ์ในร้าน</string>
 	<key>NSCameraUsageDescription</key>
 	<string>ใช้ถ่ายรูปสลิปโอนเงิน รูปเมนู และรูปบัตรประชาชนเพื่อยืนยันตัวตนตอนสมัคร</string>
 	<key>NSPhotoLibraryUsageDescription</key>

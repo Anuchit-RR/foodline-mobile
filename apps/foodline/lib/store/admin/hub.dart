@@ -4,7 +4,6 @@ import 'package:foodline_core/foodline_core.dart';
 import '../data/models.dart';
 import 'applications.dart';
 import 'broadcast.dart';
-import 'counter_order.dart';
 import 'finance.dart';
 import 'kit.dart';
 import 'marketing.dart';
@@ -13,6 +12,7 @@ import 'staff.dart';
 import 'stock.dart';
 import 'system.dart';
 import 'tables.dart';
+import '../pos/pos_page.dart';
 
 /// The back office menu. Each entry follows the same permission key as the web dashboard.
 class BackOffice extends StatelessWidget {
@@ -26,7 +26,7 @@ class BackOffice extends StatelessWidget {
     final owner = user.canEditStore;
     final groups = <String, List<(bool, IconData, String, Widget Function())>>{
       'งานหน้าร้าน': [
-        (user.can('orders'), Icons.point_of_sale, 'สร้างออเดอร์หน้าร้าน', () => CounterOrderPage(shopId: id)),
+        (user.can('sessions'), Icons.point_of_sale, 'POS ขายหน้าร้าน', () => PosPage(shopId: id)),
         (user.can('tables'), Icons.table_restaurant, 'โต๊ะและ QR', () => TablesPage(shopId: id)),
         (user.can('orders'), Icons.moped, 'ประวัติงานจัดส่ง', () => DeliveryJobsPage(shopId: id)),
         (user.can('reviews'), Icons.star, 'รีวิวจากลูกค้า', () => ReviewsPage(shopId: id)),

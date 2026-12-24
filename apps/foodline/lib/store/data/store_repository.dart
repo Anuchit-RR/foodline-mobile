@@ -30,7 +30,6 @@ class StoreRepository {
 
   Future<List<Bill>> bills(int storeId) async => asJsonList(await api.get('/api/sessions', query: {'storeId': storeId})).map(Bill.fromJson).toList();
   Future<BillDetail> bill(int id) async => BillDetail.fromJson(asJson(await api.get('/api/sessions/$id')));
-  Future<void> pay(int billId, String method, {String? slipUrl}) async => api.post('/api/sessions/$billId/pay', {'method': method, 'paymentSlipUrl': slipUrl});
   Future<void> clearBill(int billId, String reason) async => api.post('/api/sessions/$billId/cancel', {'reason': reason});
 
   Future<List<MenuEntry>> menus(int storeId) async => asJsonList(await api.get('/api/menus', query: {'storeId': storeId})).map(MenuEntry.fromJson).toList();

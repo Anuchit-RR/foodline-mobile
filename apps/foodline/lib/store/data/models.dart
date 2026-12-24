@@ -38,9 +38,10 @@ class Shop extends Equatable {
 }
 
 class OrderLine extends Equatable {
-  const OrderLine({required this.name, required this.qty, required this.price, this.options = const [], this.remark, this.free = false});
+  const OrderLine({this.id = 0, required this.name, required this.qty, required this.price, this.options = const [], this.remark, this.free = false});
 
   factory OrderLine.fromJson(Json j) => OrderLine(
+    id: asInt(j['id']),
     name: asString(asJson(j['menu'])['name']),
     qty: asInt(j['qty']),
     price: asInt(j['calculatedPrice']),
@@ -49,6 +50,7 @@ class OrderLine extends Equatable {
     options: asJsonList(asJson(j['pricingDetailJson'])['selectedOptions']).map((o) => asString(o['name'])).toList(),
   );
 
+  final int id;
   final String name;
   final int qty;
   final int price;
@@ -57,7 +59,7 @@ class OrderLine extends Equatable {
   final bool free;
 
   @override
-  List<Object?> get props => [name, qty, price, options, remark, free];
+  List<Object?> get props => [id, name, qty, price, options, remark, free];
 }
 
 class RiderJob extends Equatable {
@@ -210,10 +212,11 @@ class OrdersView extends Equatable {
 }
 
 class Bill extends Equatable {
-  const Bill({required this.id, required this.status, required this.total, this.table, this.openedAt, this.orderCount = 0, this.stale = false});
+  const Bill({required this.id, this.shopId = 0, required this.status, required this.total, this.table, this.openedAt, this.orderCount = 0, this.stale = false});
 
   factory Bill.fromJson(Json j) => Bill(
     id: asInt(j['id']),
+    shopId: asInt(j['storeId']),
     status: asString(j['status']),
     total: asInt(j['totalAmount']),
     table: asStringOrNull(j['tableNumber']),
@@ -224,6 +227,7 @@ class Bill extends Equatable {
 
   final int id;
   final String status;
+  final int shopId;
   final int total;
   final String? table;
   final DateTime? openedAt;
@@ -234,7 +238,7 @@ class Bill extends Equatable {
   bool get isOpen => status == 'open' || status == 'bill_requested';
 
   @override
-  List<Object?> get props => [id, status, total, table, openedAt, orderCount, stale];
+  List<Object?> get props => [id, shopId, status, total, table, openedAt, orderCount, stale];
 }
 
 class BillDetail extends Equatable {

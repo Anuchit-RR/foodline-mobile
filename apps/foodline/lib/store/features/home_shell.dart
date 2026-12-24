@@ -109,7 +109,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                             ? HomePage(shop: shop, user: widget.user, goOrders: () => _go(ShopTab.orders), goBills: () => _go(ShopTab.bills), goMenu: () => _go(ShopTab.menu))
                             : const SizedBox.shrink(),
                       ShopTab.orders => OrdersPage(shop: shop),
-                      ShopTab.bills => _tab == t ? BillsPage(shop: shop) : const SizedBox.shrink(),
+                      ShopTab.bills => _tab == t ? BillsPage(shopId: shop.id) : const SizedBox.shrink(),
                       ShopTab.menu => _tab == t ? MenuPage(shop: shop, canEdit: widget.user.canEditStore) : const SizedBox.shrink(),
                       ShopTab.settings => _tab == t ? ManagePage(shop: shop, user: widget.user) : const SizedBox.shrink(),
                     },

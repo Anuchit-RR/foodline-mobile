@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:foodline_core/foodline_core.dart';
 
+import '../pos/pay_page.dart';
 import 'kit.dart';
 
 class _Line {
@@ -12,7 +13,7 @@ class _Line {
   int qty = 1;
 }
 
-/// Keying in an order at the counter (web: /admin/orders/new). The server prices it.
+/// Selling at the counter: pay now, or send to a table and pay later. The server prices it.
 class CounterOrderPage extends StatefulWidget {
   const CounterOrderPage({super.key, required this.shopId});
   final int shopId;
@@ -27,6 +28,7 @@ class _CounterOrderPageState extends State<CounterOrderPage> {
   String? _error;
   final _cart = <_Line>[];
   String _query = '';
+  bool _busy = false;
 
   @override
   void initState() {
@@ -75,35 +77,50 @@ class _CounterOrderPageState extends State<CounterOrderPage> {
     });
   }
 
-  Future<void> _checkout() async {
+  Json _order(Map<String, Object?> extra) => {
+    ...extra,
+    'storeId': widget.shopId,
+    'items': [
+      for (final l in _cart) {'menuId': l.menu['id'], 'qty': l.qty, 'selectedOptionIds': l.optionIds},
+    ],
+  };
+
+  Future<void> _sendToKitchen() async {
+    if (_tables.isEmpty) return showMessage(context, 'ยังไม่มีโต๊ะ เพิ่มได้ที่เมนูโต๊ะและ QR');
     final saved = await editForm(
       context,
-      title: 'ยืนยันออเดอร์',
+      title: 'ส่งครัว · จ่ายทีหลัง',
       save: 'ส่งเข้าครัว',
       fields: [
-        const F('diningOption', 'รูปแบบ', type: FType.choice, required: true, initial: 'eat_in', options: [('eat_in', 'ทานที่ร้าน'), ('takeaway', 'ใส่กล่องกลับบ้าน')]),
-        F(
-          'tableNumber',
-          'โต๊ะ',
-          type: FType.choice,
-          options: [(null, 'ไม่ระบุโต๊ะ'), for (final t in _tables) (asString(t['name']), 'โต๊ะ ${t['name']}')],
-          visible: (v) => v['diningOption'] == 'eat_in',
-        ),
+        F('tableNumber', 'โต๊ะ', type: FType.choice, required: true, options: [for (final t in _tables) (asString(t['name']), 'โต๊ะ ${t['name']}')]),
         const F('customerName', 'ชื่อลูกค้า (ไม่บังคับ)'),
-        const F('customerPhone', 'เบอร์โทร (ไม่บังคับ)'),
         const F('remark', 'หมายเหตุ', type: FType.multiline),
       ],
-      onSubmit: (v) async => apiOf(context).post('/api/admin/orders', {
-        ...v,
-        'storeId': widget.shopId,
-        'items': [
-          for (final l in _cart) {'menuId': l.menu['id'], 'qty': l.qty, 'selectedOptionIds': l.optionIds},
-        ],
-      }),
+      onSubmit: (v) async => apiOf(context).post('/api/admin/orders', _order({...v, 'diningOption': 'eat_in'})),
     );
     if (saved && mounted) {
       setState(_cart.clear);
-      showMessage(context, 'สร้างออเดอร์แล้ว');
+      showMessage(context, 'ส่งเข้าครัวแล้ว');
+    }
+  }
+
+  Future<void> _payNow() async {
+    setState(() => _busy = true);
+    final api = apiOf(context);
+    try {
+      final order = asJson(await api.post('/api/admin/orders', _order({'diningOption': 'takeaway'})));
+      if (!mounted) return;
+      final paid = await openPage<bool>(context, PayPage(shopId: widget.shopId, orderId: asInt(order['id']), total: asInt(order['totalAmount'])));
+      if (paid == true) {
+        if (mounted) setState(_cart.clear);
+      } else {
+        // Nothing was paid: take the order back, so the kitchen does not cook it.
+        await api.patch('/api/orders/${order['id']}', {'status': 'rejected'});
+      }
+    } on ApiException catch (e) {
+      if (mounted) showMessage(context, e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -112,7 +129,7 @@ class _CounterOrderPageState extends State<CounterOrderPage> {
     final menus = _menus;
     final total = _cart.fold(0, (n, l) => n + l.unit * l.qty);
     return Scaffold(
-      appBar: SearchAppBar(title: const Text('สร้างออเดอร์หน้าร้าน'), onSearch: (q) => setState(() => _query = q)),
+      appBar: SearchAppBar(title: const Text('ขายหน้าร้าน'), onSearch: (q) => setState(() => _query = q)),
       body: menus == null
           ? (_error != null ? MessageView(icon: Icons.cloud_off, message: _error!, onRetry: _load) : const Center(child: CircularProgressIndicator()))
           : ListView(
@@ -146,7 +163,18 @@ class _CounterOrderPageState extends State<CounterOrderPage> {
           : SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: FilledButton(onPressed: _checkout, child: Text('ต่อไป · ประมาณ ${baht(total)}')),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(onPressed: _busy ? null : _sendToKitchen, child: const Text('จ่ายทีหลัง')),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      flex: 2,
+                      child: FilledButton(onPressed: _busy ? null : _payNow, child: Text('จ่ายเลย · ${baht(total)}')),
+                    ),
+                  ],
+                ),
               ),
             ),
     );

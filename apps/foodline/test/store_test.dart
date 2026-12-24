@@ -14,6 +14,7 @@ class FakeServer implements HttpClientAdapter {
   bool menuOn = true;
   String billStatus = 'bill_requested';
   Map? storePatch;
+  Map? paid;
   Map? newMenu;
   final calls = <String>[];
 
@@ -45,10 +46,12 @@ class FakeServer implements HttpClientAdapter {
     if (p == '/api/sessions/5') {
       return {'id': 5, 'status': billStatus, 'totalAmount': 200, 'tableNumber': '7', 'orders': [{'items': [{'qty': 1, 'calculatedPrice': 200, 'menu': {'name': 'ต้มยำ'}}]}]};
     }
-    if (p == '/api/sessions/5/pay') {
+    if (p == '/api/pos/checkout' && o.method == 'POST') {
       billStatus = 'paid';
-      return <String, Object>{};
+      paid = o.data as Map;
+      return {'number': 1, 'total': 200, 'changeDue': 300};
     }
+    if (p == '/api/pos/settings') return {'storeName': 'ครัวป้า', 'canEdit': true};
     if (p == '/api/stores/2' && o.method == 'PATCH') {
       storePatch = o.data as Map;
       return <String, Object>{};
@@ -177,11 +180,18 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('โต๊ะ 7 · เรียกเก็บเงิน'));
     await settle(tester);
-    await tester.tap(find.text('รับเงินสด'));
+    await tester.tap(find.text('รับเงิน ฿200'));
     await settle(tester);
-    await tester.tap(find.text('ปิดบิล'));
+    await tester.tap(find.widgetWithText(ActionChip, '฿500'));
+    await settle(tester);
+    expect(find.text('ทอน ฿300'), findsOneWidget);
+    await tester.tap(find.text('ยืนยันรับเงิน ฿200'));
     await settle(tester);
     expect(server.billStatus, 'paid');
+    expect(server.paid, containsPair('received', 500));
+    expect(find.text('ใบเสร็จ #1 · ฿200'), findsOneWidget);
+    await tester.tap(find.text('ขายต่อ'));
+    await settle(tester);
     await tester.pageBack();
     await settle(tester);
 
