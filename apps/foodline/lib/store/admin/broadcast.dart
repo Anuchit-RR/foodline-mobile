@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:foodline_core/foodline_core.dart';
 
+import 'ai_ideas.dart';
 import 'kit.dart';
 
 const _segments = [
@@ -115,6 +116,14 @@ class BroadcastPage extends StatelessWidget {
         },
       ),
       actions: (context, list) => [
+        IconButton(
+          tooltip: 'AI ช่วยคิดแคมเปญ',
+          icon: const Icon(Icons.auto_awesome),
+          onPressed: () async {
+            await openPage<void>(context, AiIdeasPage(shopId: shopId));
+            list.reload();
+          },
+        ),
         IconButton(
           tooltip: 'กฎส่งอัตโนมัติ',
           icon: const Icon(Icons.auto_mode),
