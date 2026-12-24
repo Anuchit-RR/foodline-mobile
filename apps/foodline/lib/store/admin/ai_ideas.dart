@@ -125,7 +125,7 @@ class _AiIdeasPageState extends State<AiIdeasPage> {
     final status = _status;
     final result = _result;
     return Scaffold(
-      appBar: AppBar(title: const Text('AI ช่วยคิดแคมเปญ')),
+      appBar: AppBar(title: const Text('ช่วยคิดแคมเปญ')),
       body: status == null
           ? (_error != null ? MessageView(icon: Icons.cloud_off, message: _error!, onRetry: _load) : const Center(child: CircularProgressIndicator()))
           : !asBool(status['enabled'])
@@ -138,6 +138,7 @@ class _AiIdeasPageState extends State<AiIdeasPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      if (!asBool(status['free']))
                       TextField(
                         controller: _goal,
                         maxLength: 500,
@@ -146,7 +147,10 @@ class _AiIdeasPageState extends State<AiIdeasPage> {
                       ),
                       FilledButton.icon(onPressed: _busy || asInt(status['remaining']) <= 0 ? null : _ask, icon: const Icon(Icons.auto_awesome), label: Text(_busy ? 'กำลังคิด…' : 'คิดให้หน่อย')),
                       const SizedBox(height: 6),
-                      Text('ส่งให้ AI เฉพาะยอดรวมของร้าน ไม่มีชื่อหรือเบอร์ลูกค้า · เหลือ ${status['remaining']} ครั้งใน 24 ชั่วโมง', style: Theme.of(context).textTheme.bodySmall),
+                      Text(
+                        asBool(status['free']) ? 'คิดจากยอดขายของร้านด้วยสูตรในระบบ ไม่มีค่าใช้จ่าย' : 'ส่งให้ AI เฉพาะยอดรวมของร้าน ไม่มีชื่อหรือเบอร์ลูกค้า · เหลือ ${status['remaining']} ครั้งใน 24 ชั่วโมง',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
                     ],
                   ),
                 ),

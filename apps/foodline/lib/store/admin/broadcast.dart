@@ -117,7 +117,7 @@ class BroadcastPage extends StatelessWidget {
       ),
       actions: (context, list) => [
         IconButton(
-          tooltip: 'AI ช่วยคิดแคมเปญ',
+          tooltip: 'ช่วยคิดแคมเปญ',
           icon: const Icon(Icons.auto_awesome),
           onPressed: () async {
             await openPage<void>(context, AiIdeasPage(shopId: shopId));
