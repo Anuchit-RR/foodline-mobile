@@ -15,8 +15,5 @@ class RiderRepository {
   Future<void> progress(int jobId, String action) async => api.post('/api/rider-app/jobs/$jobId/progress', {'action': action});
   Future<void> setOnline(bool online, int? zoneId) async => api.post('/api/rider-app/toggle-online', {'isOnline': online, 'zoneId': zoneId});
 
-  /// Returns the new session token.
-  Future<String> register(Json form) async => asString(asJson(await api.post('/api/rider-app/register', form))['token']);
-
   Future<void> deleteAccount(Json proof) async => api.delete('/api/rider-app/me', proof);
 }

@@ -116,16 +116,18 @@ class _TimeRecordsPageState extends State<TimeRecordsPage> {
   @override
   Widget build(BuildContext context) {
     final api = apiOf(context);
-    return DataPage<List<Json>>(
+    const page = 30;
+    return PagedPage<Json>(
       key: ValueKey('${isoDay(_from)}${isoDay(_to)}'),
-      title: 'บันทึกเวลา',
-      load: () => getList(api, '/api/attendance', query: {'storeId': widget.shopId, 'from': isoDay(_from), 'to': isoDay(_to)}),
+      title: 'เวลา ${thaiDate(isoDay(_from)).substring(0, 5)} – ${thaiDate(isoDay(_to)).substring(0, 5)}',
+      load: (before, _) async {
+        final records = await getList(api, '/api/attendance', query: {'storeId': widget.shopId, 'from': isoDay(_from), 'to': isoDay(_to), 'limit': page, 'before': ?before});
+        return (items: records, next: records.length < page ? null : asInt(records.last['id']));
+      },
+      matches: (r, q) => matchesSearch(q, [_person(r), thaiDate(r['clockInAt']), asStringOrNull(r['note'])]),
+      empty: const Empty('ไม่มีบันทึกในช่วงนี้'),
       actions: (context, list) => [IconButton(tooltip: 'เลือกช่วงวันที่', icon: const Icon(Icons.date_range), onPressed: _pick)],
-      children: (context, records, list) => [
-        SectionTitle('${thaiDate(isoDay(_from))} – ${thaiDate(isoDay(_to))}'),
-        if (records.isEmpty) const Empty('ไม่มีบันทึกในช่วงนี้'),
-        for (final r in records) _record(context, api, list, r),
-      ],
+      itemBuilder: (context, r, list) => _record(context, api, list, r),
     );
   }
 

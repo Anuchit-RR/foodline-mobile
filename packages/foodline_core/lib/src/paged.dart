@@ -55,7 +55,10 @@ class PagedBloc<T> extends Bloc<PagedEvent, PagedState<T>> {
       try {
         final page = await load(state.next);
         // A refresh that started meanwhile wins: these rows belong to the old list.
-        if (seq == _seq) emit(PagedState<T>(items: [...state.items, ...page.items], next: page.next, loaded: true));
+        // A server that does not know about pages answers with the same page again: stop there instead of repeating it.
+        if (seq != _seq) return;
+        final repeated = page.next != null && page.next == state.next;
+        emit(PagedState<T>(items: repeated ? state.items : [...state.items, ...page.items], next: repeated ? null : page.next, loaded: true));
       } on ApiException catch (e) {
         if (seq == _seq) emit(PagedState<T>(items: state.items, next: state.next, loaded: true, error: e.message));
       }

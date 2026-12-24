@@ -5,7 +5,9 @@ import 'package:foodline_core/foodline_core.dart';
 import '../blocs/alarm_bloc.dart';
 import '../data/models.dart';
 import '../data/store_repository.dart';
+import 'common.dart' show openPage;
 import 'order_detail_page.dart';
+import 'order_history_page.dart';
 
 enum OrderFilter {
   incoming('ใหม่', ['pending']),
@@ -118,6 +120,11 @@ class _OrdersPageState extends State<OrdersPage> {
                   child: Center(child: Text('ไม่มีออเดอร์')),
                 ),
               for (final o in orders) OrderCard(order: o, busy: busy.contains('order-${o.id}')),
+              if (_filter == OrderFilter.done)
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: OutlinedButton.icon(onPressed: () => openPage<void>(context, OrderHistoryPage(shopId: widget.shop.id)), icon: const Icon(Icons.history), label: const Text('ประวัติออเดอร์ทั้งหมด')),
+                ),
             ],
           );
         },

@@ -21,6 +21,10 @@ class StoreRepository {
     return OrdersView(list, summary);
   }
 
+  /// Older orders, newest first, a page at a time; [before] is the last order id already shown.
+  Future<List<ShopOrder>> orderHistory(int storeId, {int? before, int limit = 30}) async =>
+      asJsonList(await api.get('/api/orders', query: {'storeId': storeId, 'limit': limit, 'before': ?before})).map(ShopOrder.fromJson).toList();
+
   Future<void> setOrderStatus(int orderId, String status) async => api.patch('/api/orders/$orderId', {'status': status});
   Future<void> jobAction(int jobId, String action) async => api.patch('/api/delivery-jobs/$jobId', {'action': action});
 

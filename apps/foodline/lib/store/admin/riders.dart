@@ -74,28 +74,31 @@ class DeliveryJobsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final api = apiOf(context);
-    return DataPage<List<Json>>(
+    return PagedPage<Json>(
       title: 'ประวัติงานจัดส่ง',
-      load: () async => (await getList(api, '/api/delivery-jobs')).where((j) => asInt(j['storeId']) == shopId).toList(),
-      children: (context, jobs, list) => [
-        if (jobs.isEmpty) const Empty('ยังไม่มีงานจัดส่ง'),
-        for (final j in jobs)
-          Row2(
-            title: 'ออเดอร์ #${asInt(asJson(j['order'])['id'])}',
-            pill: _job[j['status']] ?? asString(j['status']),
-            pillColor: j['status'] == 'delivered' ? Brand.of(context).success : Brand.of(context).warning,
-            subtitle: [thaiDate(j['createdAt']), asStringOrNull(asJson(j['rider'])['displayName']), asStringOrNull(asJson(j['order'])['address'])].whereType<String>().join(' · '),
-            trailing: const ['broadcasting', 'expired'].contains(j['status'])
-                ? IconButton(
-                    tooltip: 'เรียกไรเดอร์อีกครั้ง',
-                    icon: const Icon(Icons.campaign),
-                    onPressed: () => list.run('job-${j['id']}', () async => api.patch('/api/delivery-jobs/${j['id']}', {'action': 'rebroadcast'})),
-                  )
-                : null,
-          ),
-      ],
+      load: (before, _) async {
+        final jobs = await getList(api, '/api/delivery-jobs', query: {'storeId': shopId, 'limit': _page, 'before': ?before});
+        return (items: jobs, next: jobs.length < _page ? null : asInt(jobs.last['id']));
+      },
+      matches: (j, q) => matchesSearch(q, ['#${asInt(asJson(j['order'])['id'])}', _job[j['status']], asStringOrNull(asJson(j['rider'])['displayName']), asStringOrNull(asJson(j['order'])['address'])]),
+      empty: const Empty('ยังไม่มีงานจัดส่ง'),
+      itemBuilder: (context, j, list) => Row2(
+        title: 'ออเดอร์ #${asInt(asJson(j['order'])['id'])}',
+        pill: _job[j['status']] ?? asString(j['status']),
+        pillColor: j['status'] == 'delivered' ? Brand.of(context).success : Brand.of(context).warning,
+        subtitle: [thaiDate(j['createdAt']), asStringOrNull(asJson(j['rider'])['displayName']), asStringOrNull(asJson(j['order'])['address'])].whereType<String>().join(' · '),
+        trailing: const ['broadcasting', 'expired'].contains(j['status'])
+            ? IconButton(
+                tooltip: 'เรียกไรเดอร์อีกครั้ง',
+                icon: const Icon(Icons.campaign),
+                onPressed: () => list.run('job-${j['id']}', () async => api.patch('/api/delivery-jobs/${j['id']}', {'action': 'rebroadcast'})),
+              )
+            : null,
+      ),
     );
   }
+
+  static const _page = 30;
 }
 
 class ZonesPage extends StatelessWidget {
