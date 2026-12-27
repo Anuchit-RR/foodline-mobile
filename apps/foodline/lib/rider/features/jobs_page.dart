@@ -7,6 +7,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../data/models.dart';
 import '../data/rider_repository.dart';
+import '../location_reporter.dart';
 import 'active_job_view.dart';
 
 class JobsPage extends StatefulWidget {
@@ -22,6 +23,7 @@ class _JobsPageState extends State<JobsPage> {
   StreamSubscription<void>? _pushes;
   Set<int> _seenOffers = {};
   bool _switching = false;
+  late final _location = LocationReporter(context.read<RiderRepository>().sendLocation);
 
   @override
   void initState() {
@@ -43,6 +45,7 @@ class _JobsPageState extends State<JobsPage> {
   void dispose() {
     _pushes?.cancel();
     _alarm.stop();
+    _location.stop();
     super.dispose();
   }
 
@@ -95,7 +98,12 @@ class _JobsPageState extends State<JobsPage> {
     final scheme = Theme.of(context).colorScheme;
     return BlocListener<PollBloc<JobsView>, PollState<JobsView>>(
       listener: (context, s) {
-        if (s.data != null) _ringForNewOffers(s.data!);
+        if (s.data case final view?) {
+          _ringForNewOffers(view);
+          _location.follow(view.current?.id).then((allowed) {
+            if (!allowed && context.mounted) showMessage(context, 'เปิดสิทธิ์ตำแหน่ง เพื่อให้ร้านและลูกค้าติดตามการส่งได้');
+          });
+        }
       },
       child: Scaffold(
         appBar: AppBar(

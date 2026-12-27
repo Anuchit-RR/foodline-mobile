@@ -63,17 +63,30 @@ class OrderLine extends Equatable {
 }
 
 class RiderJob extends Equatable {
-  const RiderJob({required this.id, required this.status, this.riderName, this.riderPhone});
+  const RiderJob({required this.id, required this.status, this.riderName, this.riderPhone, this.lat, this.lng, this.seenAt, this.proofUrl});
 
   factory RiderJob.fromJson(Json j) {
     final rider = asJson(j['rider']);
-    return RiderJob(id: asInt(j['id']), status: asString(j['status']), riderName: asStringOrNull(rider['displayName']), riderPhone: asStringOrNull(rider['phone']));
+    return RiderJob(
+      id: asInt(j['id']),
+      status: asString(j['status']),
+      riderName: asStringOrNull(rider['displayName']),
+      riderPhone: asStringOrNull(rider['phone']),
+      lat: asDouble(j['riderLat']),
+      lng: asDouble(j['riderLng']),
+      seenAt: asDate(j['riderLocationAt']),
+      proofUrl: asStringOrNull(j['proofImageUrl']),
+    );
   }
 
   final int id;
   final String status;
   final String? riderName;
   final String? riderPhone;
+  final double? lat;
+  final double? lng;
+  final DateTime? seenAt;
+  final String? proofUrl;
 
   bool get isSearching => status == 'broadcasting';
   bool get needsAttention => status == 'expired';
@@ -91,7 +104,7 @@ class RiderJob extends Equatable {
   };
 
   @override
-  List<Object?> get props => [id, status, riderName, riderPhone];
+  List<Object?> get props => [id, status, riderName, riderPhone, lat, lng, seenAt, proofUrl];
 }
 
 class ShopOrder extends Equatable {

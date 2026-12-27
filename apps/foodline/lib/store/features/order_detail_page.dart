@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:foodline_core/foodline_core.dart';
 
+import '../../chat_page.dart';
 import '../data/models.dart';
 import '../data/store_repository.dart';
 import 'orders_page.dart';
@@ -22,7 +23,10 @@ class OrderDetailPage extends StatelessWidget {
       builder: (context, state) {
         final order = state.data?.orders.where((o) => o.id == orderId).firstOrNull;
         return Scaffold(
-          appBar: AppBar(title: Text('ออเดอร์ #$orderId')),
+          appBar: AppBar(
+            title: Text('ออเดอร์ #$orderId'),
+            actions: [if (order != null) IconButton(tooltip: 'พิมพ์ใบครัว', icon: const Icon(Icons.print), onPressed: () => printOrderTicket(context, order))],
+          ),
           body: order == null ? const Center(child: Text('ไม่พบออเดอร์นี้แล้ว')) : _Body(order: order, orders: orders, busy: state.busy.contains('order-$orderId')),
         );
       },
@@ -63,6 +67,40 @@ class _Body extends StatelessWidget {
             trailing: IconButton.filledTonal(
               icon: const Icon(Icons.navigation),
               onPressed: () => navigateTo(lat: order.lat, lng: order.lng, address: order.address),
+            ),
+          ),
+        if (order.type != 'dine_in')
+          ListTile(
+            leading: const Icon(Icons.chat),
+            title: const Text('แชทกับลูกค้าและไรเดอร์'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => ChatPage(title: 'ออเดอร์ #${order.id}', me: 'shop', api: repo.api, path: '/api/orders/${order.id}/messages'),
+              ),
+            ),
+          ),
+        if (job != null && job.isOpen && job.lat != null && job.lng != null)
+          ListTile(
+            leading: const Icon(Icons.two_wheeler),
+            title: const Text('ดูตำแหน่งไรเดอร์บนแผนที่'),
+            subtitle: Text('อัปเดตล่าสุด ${clockOf(job.seenAt)}'),
+            onTap: () => navigateTo(lat: job.lat, lng: job.lng),
+          ),
+        if (job?.proofUrl case final url?)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('📷 รูปยืนยันการส่ง'),
+                const SizedBox(height: 4),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.network(url, height: 220, fit: BoxFit.cover),
+                ),
+              ],
             ),
           ),
         Card(

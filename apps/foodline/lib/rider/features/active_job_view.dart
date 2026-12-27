@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:foodline_core/foodline_core.dart';
+import 'package:image_picker/image_picker.dart';
 
+import '../../chat_page.dart';
 import '../data/models.dart';
 import '../data/rider_repository.dart';
 
@@ -17,6 +19,23 @@ class ActiveJobView extends StatefulWidget {
 class _ActiveJobViewState extends State<ActiveJobView> {
   /// Items ticked off at the counter, so nothing is left behind.
   final _checked = <int>{};
+  bool _uploading = false;
+
+  Future<void> _photo() async {
+    final repo = context.read<RiderRepository>();
+    final bloc = context.read<PollBloc<JobsView>>();
+    final photo = await ImagePicker().pickImage(source: ImageSource.camera, maxWidth: 1280, imageQuality: 70);
+    if (photo == null || !mounted) return;
+    setState(() => _uploading = true);
+    try {
+      await repo.addProof(widget.job.id, photo.path);
+      bloc.add(PollRequested());
+    } on ApiException catch (e) {
+      if (mounted) showMessage(context, e.message);
+    } finally {
+      if (mounted) setState(() => _uploading = false);
+    }
+  }
 
   @override
   void didUpdateWidget(ActiveJobView old) {
@@ -41,6 +60,7 @@ class _ActiveJobViewState extends State<ActiveJobView> {
   Widget build(BuildContext context) {
     final job = widget.job;
     final theme = Theme.of(context);
+    final api = context.read<RiderRepository>().api;
     final toCustomer = job.step == JobStep.pickedUp;
     return Column(
       children: [
@@ -73,6 +93,31 @@ class _ActiveJobViewState extends State<ActiveJobView> {
                 highlighted: toCustomer,
                 onCall: job.customerPhone == null ? null : () => callPhone(job.customerPhone!),
                 onNavigate: () => navigateTo(lat: job.lat, lng: job.lng, address: job.address),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.chat),
+                      label: const Text('แชทกับร้านและลูกค้า'),
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) => ChatPage(title: 'ออเดอร์ #${job.orderId}', me: 'rider', api: api, path: '/api/rider-app/jobs/${job.id}/messages'),
+                        ),
+                      ),
+                    ),
+                    if (toCustomer)
+                      OutlinedButton.icon(
+                        icon: Icon(job.hasProof ? Icons.check_circle : Icons.photo_camera),
+                        label: Text(job.hasProof ? 'แนบรูปแล้ว' : (_uploading ? 'กำลังอัปโหลด…' : 'ถ่ายรูปยืนยันการส่ง')),
+                        onPressed: job.hasProof || _uploading ? null : _photo,
+                      ),
+                  ],
+                ),
               ),
               Card(
                 child: Column(

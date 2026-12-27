@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dio/dio.dart';
 
@@ -44,6 +45,26 @@ class ApiClient {
   Future<dynamic> put(String path, Object body) => _send('PUT', path, body: body);
   Future<dynamic> patch(String path, Object body) => _send('PATCH', path, body: body);
   Future<dynamic> delete(String path, [Object? body]) => _send('DELETE', path, body: body);
+
+  /// A file the server builds on request (spreadsheet export, template).
+  Future<List<int>> bytes(String path, {Map<String, dynamic>? query}) async {
+    final token = await tokens.read();
+    final Response<List<int>> res;
+    try {
+      res = await _dio.get<List<int>>(path, queryParameters: query, options: Options(responseType: ResponseType.bytes, headers: {if (token != null) 'Authorization': 'Bearer $token'}));
+    } on DioException {
+      throw const ApiException('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่');
+    }
+    final status = res.statusCode ?? 0;
+    final data = res.data;
+    if (status == 200 && data != null) return data;
+    var message = 'ดาวน์โหลดไม่สำเร็จ ($status)';
+    try {
+      final json = jsonDecode(utf8.decode(data ?? const []));
+      if (json is Map && json['message'] is String) message = json['message'] as String;
+    } catch (_) {}
+    throw ApiException(message, status: status);
+  }
 
   Future<dynamic> _send(String method, String path, {Object? body, Map<String, dynamic>? query}) async {
     final token = await tokens.read();

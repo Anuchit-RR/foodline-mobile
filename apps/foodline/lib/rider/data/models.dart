@@ -47,6 +47,7 @@ class Rider extends Equatable {
   final int? currentZoneId;
   final String? suspendedReason;
   final List<Zone> zones;
+
   /// Signed in with Google, LINE and so on, so may not have a password.
   final bool social;
   final int completedJobs;
@@ -127,6 +128,7 @@ class ActiveJob extends Equatable {
     this.customerName,
     this.customerPhone,
     this.remark,
+    this.hasProof = false,
   });
 
   factory ActiveJob.fromJson(Json j) {
@@ -148,6 +150,7 @@ class ActiveJob extends Equatable {
       customerName: asStringOrNull(order['customerName']),
       customerPhone: asStringOrNull(order['customerPhone']),
       remark: asStringOrNull(order['remark']),
+      hasProof: asStringOrNull(j['proofImageUrl']) != null,
       items: asJsonList(order['items']).map((i) => JobItem(asString(i['name']), asInt(i['qty']), asStringOrNull(i['remark']))).toList(),
     );
   }
@@ -167,10 +170,11 @@ class ActiveJob extends Equatable {
   final String? customerName;
   final String? customerPhone;
   final String? remark;
+  final bool hasProof;
   final List<JobItem> items;
 
   @override
-  List<Object?> get props => [id, step, orderId, storeName, storeAddress, storeLat, storeLng, address, lat, lng, fee, total, customerName, customerPhone, remark, items];
+  List<Object?> get props => [id, step, orderId, storeName, storeAddress, storeLat, storeLng, address, lat, lng, fee, total, customerName, customerPhone, remark, hasProof, items];
 }
 
 class JobsView extends Equatable {

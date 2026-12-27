@@ -18,7 +18,7 @@ enum PrinterKind { none, system, bluetooth, lan }
 
 /// Which printer this phone or tablet uses. Kept on the device, not on the server.
 class PrinterSetup {
-  const PrinterSetup({this.kind = PrinterKind.none, this.paper = 80, this.address = '', this.auto = true});
+  const PrinterSetup({this.kind = PrinterKind.none, this.paper = 80, this.address = '', this.auto = true, this.kitchen = false});
   final PrinterKind kind;
   final int paper;
 
@@ -26,21 +26,30 @@ class PrinterSetup {
   final String address;
   final bool auto;
 
+  /// Print a kitchen ticket by itself when an order is accepted or keyed in.
+  final bool kitchen;
+
   static const _store = FlutterSecureStorage();
 
   static Future<PrinterSetup> load() async {
     try {
       final j = asJson(jsonDecode(await _store.read(key: 'pos.printer') ?? '{}'));
-      return PrinterSetup(kind: PrinterKind.values.asNameMap()[j['kind']] ?? PrinterKind.none, paper: asInt(j['paper'], 80), address: asString(j['address']), auto: asBool(j['auto'], true));
+      return PrinterSetup(
+        kind: PrinterKind.values.asNameMap()[j['kind']] ?? PrinterKind.none,
+        paper: asInt(j['paper'], 80),
+        address: asString(j['address']),
+        auto: asBool(j['auto'], true),
+        kitchen: asBool(j['kitchen']),
+      );
     } catch (_) {
       return const PrinterSetup();
     }
   }
 
-  Future<void> save() => _store.write(key: 'pos.printer', value: jsonEncode({'kind': kind.name, 'paper': paper, 'address': address, 'auto': auto}));
+  Future<void> save() => _store.write(key: 'pos.printer', value: jsonEncode({'kind': kind.name, 'paper': paper, 'address': address, 'auto': auto, 'kitchen': kitchen}));
 
-  PrinterSetup copyWith({PrinterKind? kind, int? paper, String? address, bool? auto}) =>
-      PrinterSetup(kind: kind ?? this.kind, paper: paper ?? this.paper, address: address ?? this.address, auto: auto ?? this.auto);
+  PrinterSetup copyWith({PrinterKind? kind, int? paper, String? address, bool? auto, bool? kitchen}) =>
+      PrinterSetup(kind: kind ?? this.kind, paper: paper ?? this.paper, address: address ?? this.address, auto: auto ?? this.auto, kitchen: kitchen ?? this.kitchen);
 }
 
 String methodLabel(String m) => switch (m) {
@@ -134,6 +143,53 @@ Future<ui.Image> drawReceipt(Json receipt, Json shop, {required int paper}) asyn
   return recorder.endRecording().toImage(width.toInt(), y.ceil());
 }
 
+/// What the kitchen needs: big quantities and dish names, choices and notes, no prices.
+Future<ui.Image> drawKitchenTicket({required String title, required List<({int qty, String name, List<String> options, String? remark})> lines, String? remark, required int paper}) async {
+  final width = paper == 58 ? 384.0 : 576.0;
+  final size = paper == 58 ? 26.0 : 32.0;
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder);
+  var y = 8.0;
+  void text(String value, {double scale = 1, bool bold = false}) {
+    final p = TextPainter(
+      text: TextSpan(
+        text: value,
+        style: TextStyle(color: const Color(0xFF000000), fontSize: size * scale, height: 1.35, fontWeight: bold ? FontWeight.w700 : FontWeight.w400),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: width);
+    p.paint(canvas, Offset(0, y));
+    y += p.height;
+  }
+
+  void rule() {
+    y += 6;
+    canvas.drawRect(Rect.fromLTWH(0, y, width, 3), Paint()..color = const Color(0xFF000000));
+    y += 10;
+  }
+
+  text(title, scale: 1.3, bold: true);
+  text(_when(DateTime.now().toIso8601String()), scale: 0.75);
+  rule();
+  for (final l in lines) {
+    text('${l.qty} × ${l.name}', scale: 1.1, bold: true);
+    if (l.options.isNotEmpty) text('   + ${l.options.join(', ')}', scale: 0.9);
+    if ((l.remark ?? '').isNotEmpty) text('   ** ${l.remark}', bold: true);
+    y += 6;
+  }
+  if ((remark ?? '').isNotEmpty) {
+    rule();
+    text('หมายเหตุ: $remark', bold: true);
+  }
+  y += 24;
+  canvas.drawPaint(
+    Paint()
+      ..color = const Color(0xFFFFFFFF)
+      ..blendMode = BlendMode.dstOver,
+  );
+  return recorder.endRecording().toImage(width.toInt(), y.ceil());
+}
+
 /// ESC/POS "print raster image" bytes: start, the picture in 1 bit per dot, feed, cut.
 Uint8List escPos(Uint8List rgba, int width, int height) {
   final bytesPerRow = (width + 7) ~/ 8;
@@ -163,7 +219,12 @@ class PrintFailure implements Exception {
 
 Future<void> printReceipt(Json receipt, Json shop, PrinterSetup setup) async {
   if (setup.kind == PrinterKind.none) throw const PrintFailure('ยังไม่ได้เลือกเครื่องพิมพ์ (POS → ตั้งค่า)');
-  final image = await drawReceipt(receipt, shop, paper: setup.paper);
+  await printPicture(await drawReceipt(receipt, shop, paper: setup.paper), setup, name: 'receipt-${receipt['number']}');
+}
+
+/// Sends a drawn page to this phone's printer and lets go of the picture.
+Future<void> printPicture(ui.Image image, PrinterSetup setup, {required String name}) async {
+  if (setup.kind == PrinterKind.none) throw const PrintFailure('ยังไม่ได้เลือกเครื่องพิมพ์ (POS → ตั้งค่า)');
   final width = image.width;
   final height = image.height;
 
@@ -179,7 +240,7 @@ Future<void> printReceipt(Json receipt, Json shop, PrinterSetup setup) async {
           build: (_) => pw.Image(pw.MemoryImage(png), fit: pw.BoxFit.contain),
         ),
       );
-    await Printing.layoutPdf(name: 'receipt-${receipt['number']}', format: format, onLayout: (_) => doc.save());
+    await Printing.layoutPdf(name: name, format: format, onLayout: (_) => doc.save());
     return;
   }
 

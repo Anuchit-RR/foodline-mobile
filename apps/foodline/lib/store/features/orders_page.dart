@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:foodline_core/foodline_core.dart';
 
+import '../../chat_page.dart';
 import '../blocs/alarm_bloc.dart';
 import '../data/models.dart';
 import '../data/store_repository.dart';
+import '../pos/receipt.dart';
 import 'common.dart' show openPage;
 import 'order_detail_page.dart';
 import 'order_history_page.dart';
@@ -21,6 +23,25 @@ enum OrderFilter {
 }
 
 /// Shared by the list and the detail page: ask where a mistake would hurt, then send.
+/// The kitchen ticket of an order. With [automatic], only when this phone is set to print by itself.
+Future<void> printOrderTicket(BuildContext context, ShopOrder order, {bool automatic = false}) async {
+  try {
+    final setup = await PrinterSetup.load();
+    if (automatic && (!setup.kitchen || setup.kind == PrinterKind.none)) return;
+    final image = await drawKitchenTicket(
+      title: '#${order.id} · ${order.typeLabel}',
+      lines: [for (final l in order.lines) (qty: l.qty, name: l.name, options: l.options, remark: l.remark)],
+      remark: order.remark,
+      paper: setup.paper,
+    );
+    await printPicture(image, setup, name: 'kitchen-${order.id}');
+  } on PrintFailure catch (e) {
+    if (context.mounted) showMessage(context, e.message);
+  } catch (e) {
+    if (context.mounted) showMessage(context, 'พิมพ์ใบครัวไม่สำเร็จ: $e');
+  }
+}
+
 Future<void> changeOrderStatus(BuildContext context, PollBloc<OrdersView> bloc, ShopOrder order, String status) async {
   final repo = context.read<StoreRepository>();
   if (status == 'rejected') {
@@ -44,6 +65,7 @@ Future<void> changeOrderStatus(BuildContext context, PollBloc<OrdersView> bloc, 
     if (!ok) return;
   }
   bloc.add(PollActionRequested('order-${order.id}', () => repo.setOrderStatus(order.id, status)));
+  if (status == 'accepted' && context.mounted) await printOrderTicket(context, order, automatic: true);
 }
 
 class OrdersPage extends StatefulWidget {
@@ -89,6 +111,7 @@ class _OrdersPageState extends State<OrdersPage> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.only(bottom: 24),
             children: [
+              BusyCard(shopId: widget.shop.id),
               if (view.summary case final s?)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -123,7 +146,11 @@ class _OrdersPageState extends State<OrdersPage> {
               if (_filter == OrderFilter.done)
                 Padding(
                   padding: const EdgeInsets.all(12),
-                  child: OutlinedButton.icon(onPressed: () => openPage<void>(context, OrderHistoryPage(shopId: widget.shop.id)), icon: const Icon(Icons.history), label: const Text('ประวัติออเดอร์ทั้งหมด')),
+                  child: OutlinedButton.icon(
+                    onPressed: () => openPage<void>(context, OrderHistoryPage(shopId: widget.shop.id)),
+                    icon: const Icon(Icons.history),
+                    label: const Text('ประวัติออเดอร์ทั้งหมด'),
+                  ),
                 ),
             ],
           );
@@ -252,6 +279,96 @@ class LineTile extends StatelessWidget {
           ),
           if (showPrice) Text(line.free ? 'ฟรี' : baht(line.price)),
         ],
+      ),
+    );
+  }
+}
+
+/// How long the kitchen needs, and the switch for when it is swamped.
+class BusyCard extends StatefulWidget {
+  const BusyCard({super.key, required this.shopId});
+  final int shopId;
+
+  @override
+  State<BusyCard> createState() => _BusyCardState();
+}
+
+class _BusyCardState extends State<BusyCard> {
+  Json? _wait;
+
+  @override
+  void initState() {
+    super.initState();
+    _run(() => context.read<StoreRepository>().waitTime(widget.shopId), quiet: true);
+  }
+
+  Future<void> _run(Future<Json> Function() call, {bool quiet = false}) async {
+    try {
+      final data = await call();
+      if (mounted) setState(() => _wait = data);
+    } catch (e) {
+      if (!quiet && mounted) showMessage(context, e is ApiException ? e.message : '$e');
+    }
+  }
+
+  void _set(Json change) => _run(() => context.read<StoreRepository>().setWaitTime(widget.shopId, change));
+
+  Future<void> _editPrep(int now) async {
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      builder: (c) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            const ListTile(title: Text('เวลาเตรียมอาหารปกติ')),
+            for (final m in const [0, 10, 15, 20, 30, 45, 60])
+              ListTile(title: Text(m == 0 ? 'ไม่แสดงเวลาให้ลูกค้า' : '$m นาที'), trailing: m == now ? const Icon(Icons.check) : null, onTap: () => Navigator.pop(c, m)),
+          ],
+        ),
+      ),
+    );
+    if (picked != null && mounted) _set({'prepMinutes': picked});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final wait = _wait;
+    if (wait == null) return const SizedBox.shrink();
+    final busy = asBool(wait['busy']);
+    final prep = asInt(wait['prepMinutes']);
+    return Card(
+      color: busy ? Theme.of(context).colorScheme.tertiaryContainer : null,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              leading: Icon(busy ? Icons.local_fire_department : Icons.timer),
+              title: Text(busy ? 'ร้านยุ่ง · บอกลูกค้า ${asInt(wait['waitMinutes'])} นาที' : (prep == 0 ? 'ยังไม่ได้ตั้งเวลาเตรียม' : 'เวลาเตรียมปกติ $prep นาที')),
+              subtitle: busy ? Text('ถึง ${clockOf(asDate(wait['busyUntil']))}') : null,
+              trailing: TextButton(onPressed: () => _editPrep(prep), child: const Text('ตั้งเวลา')),
+            ),
+            Wrap(
+              spacing: 8,
+              children: busy
+                  ? [
+                      OutlinedButton(onPressed: () => _set({'busy': null}), child: const Text('กลับเป็นปกติ')),
+                    ]
+                  : [
+                      for (final m in const [10, 20, 30])
+                        ActionChip(
+                          label: Text('ยุ่ง +$m นาที'),
+                          onPressed: () => _set({
+                            'busy': {'extraMinutes': m, 'forMinutes': 60},
+                          }),
+                        ),
+                    ],
+            ),
+          ],
+        ),
       ),
     );
   }

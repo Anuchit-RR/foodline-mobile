@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:foodline_core/foodline_core.dart';
 
+import '../../upload.dart';
 import 'models.dart';
 
 class StoreRepository {
@@ -56,19 +57,7 @@ class StoreRepository {
   Future<bool> lineStaffAlerts(int storeId) async => asBool(asJson(await api.get('/api/stores/$storeId/app-settings'))['lineStaffAlerts'], true);
   Future<void> setLineStaffAlerts(int storeId, bool on) async => api.put('/api/stores/$storeId/app-settings', {'lineStaffAlerts': on});
 
-  /// Same unsigned upload the web pages use (slips, menu photos, bank QR).
-  Future<String> uploadImage(String path) async {
-    final config = asJson(await api.get('/api/mobile/config'));
-    final cloud = asStringOrNull(config['cloudinaryCloudName']);
-    final preset = asStringOrNull(config['cloudinaryUploadPreset']);
-    if (cloud == null || preset == null) throw const ApiException('ระบบยังไม่ได้ตั้งค่าอัปโหลดรูป', status: 500);
-    try {
-      final res = await _uploader.post<dynamic>('https://api.cloudinary.com/v1_1/$cloud/image/upload', data: FormData.fromMap({'file': await MultipartFile.fromFile(path), 'upload_preset': preset}));
-      final url = asStringOrNull(asJson(res.data)['secure_url']);
-      if (url == null) throw const ApiException('อัปโหลดรูปไม่สำเร็จ', status: 500);
-      return url;
-    } on DioException {
-      throw const ApiException('อัปโหลดรูปไม่สำเร็จ ลองใหม่อีกครั้ง');
-    }
-  }
+  Future<String> uploadImage(String path) => uploadToStore(api, _uploader, path);
+  Future<Json> waitTime(int storeId) async => asJson(await api.get('/api/stores/$storeId/busy'));
+  Future<Json> setWaitTime(int storeId, Json change) async => asJson(await api.put('/api/stores/$storeId/busy', change));
 }

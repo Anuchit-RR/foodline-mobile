@@ -6,8 +6,11 @@ import 'applications.dart';
 import 'broadcast.dart';
 import 'finance.dart';
 import 'kit.dart';
+import 'kiosk.dart';
 import 'marketing.dart';
+import 'platform.dart';
 import 'riders.dart';
+import 'sales.dart';
 import 'staff.dart';
 import 'stock.dart';
 import 'system.dart';
@@ -27,6 +30,7 @@ class BackOffice extends StatelessWidget {
     final groups = <String, List<(bool, IconData, String, Widget Function())>>{
       'งานหน้าร้าน': [
         (user.can('sessions'), Icons.point_of_sale, 'POS ขายหน้าร้าน', () => PosPage(shopId: id)),
+        (user.can('dashboard'), Icons.bar_chart, 'กราฟยอดขาย', () => SalesPage(shopId: id)),
         (user.can('tables'), Icons.table_restaurant, 'โต๊ะและ QR', () => TablesPage(shopId: id)),
         (user.can('orders'), Icons.moped, 'ประวัติงานจัดส่ง', () => DeliveryJobsPage(shopId: id)),
         (user.can('reviews'), Icons.star, 'รีวิวจากลูกค้า', () => ReviewsPage(shopId: id)),
@@ -40,6 +44,8 @@ class BackOffice extends StatelessWidget {
       ],
       'พนักงาน': [
         (owner && user.can('attendance'), Icons.badge, 'รายชื่อพนักงาน', () => EmployeesPage(shopId: id)),
+        (user.can('kiosk'), Icons.tablet_android, 'เครื่องลงเวลา', () => KioskPage(shopId: id)),
+        (owner && user.can('attendance'), Icons.qr_code_2, 'QR ลงเวลา', () => CheckinQrPage(shopId: id)),
         (user.can('attendance'), Icons.schedule, 'บันทึกเวลาและอนุมัติ', () => TimeRecordsPage(shopId: id)),
         (user.can('attendance'), Icons.summarize, 'สรุปเวลารายเดือน', () => TimeSummaryPage(shopId: id)),
         (user.can('attendance'), Icons.calendar_month, 'กะทำงาน', () => ShiftsPage(shopId: id)),
@@ -52,6 +58,9 @@ class BackOffice extends StatelessWidget {
       ],
       'ระบบ': [
         (user.role == 'super_admin', Icons.how_to_reg, 'ใบสมัครใหม่', () => const ApplicationsPage()),
+        (user.role == 'super_admin', Icons.add_business, 'สร้าง/ลบร้าน', () => const ShopsPage()),
+        (user.role == 'super_admin', Icons.timer_outlined, 'ช่วงเวลา cron', () => const CronPage()),
+        (user.role == 'super_admin', Icons.chat_bubble_outline, 'LINE ของไรเดอร์', () => const RiderLinePage()),
         (user.role == 'super_admin', Icons.sports_motorsports, 'ไรเดอร์', () => const RidersPage()),
         (user.role == 'super_admin', Icons.map, 'โซนจัดส่ง', () => const ZonesPage()),
         (user.can('users'), Icons.manage_accounts, 'ผู้ใช้งานระบบ', () => const UsersPage()),

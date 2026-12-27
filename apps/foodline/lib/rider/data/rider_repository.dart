@@ -1,10 +1,17 @@
+import 'package:dio/dio.dart';
 import 'package:foodline_core/foodline_core.dart';
 
+import '../../upload.dart';
 import 'models.dart';
 
 class RiderRepository {
   RiderRepository(this.api);
   final ApiClient api;
+  final _uploader = Dio();
+
+  Future<void> sendLocation(int jobId, double lat, double lng) async => api.post('/api/rider-app/jobs/$jobId/location', {'lat': lat, 'lng': lng});
+
+  Future<void> addProof(int jobId, String path) async => api.post('/api/rider-app/jobs/$jobId/proof', {'url': await uploadToStore(api, _uploader, path)});
 
   Future<JobsView> jobs() async => JobsView.fromJson(asJson(await api.get('/api/rider-app/jobs')));
   Future<History> history() async => History.fromJson(asJson(await api.get('/api/rider-app/history')));

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:foodline_core/foodline_core.dart';
 
+import 'finance_tools.dart';
 import 'kit.dart';
 
 /// The finance API keeps money in satang.
@@ -73,6 +74,11 @@ class _FinancePageState extends State<FinancePage> {
       title: 'การเงิน ${_month.key}',
       load: load,
       actions: (context, list) => [
+        IconButton(
+          tooltip: 'Excel และหมวดหมู่',
+          icon: const Icon(Icons.table_view),
+          onPressed: () => openPage<void>(context, FinanceToolsPage(shopId: shop, from: _month.from, to: _month.to)),
+        ),
         IconButton(tooltip: 'เดือนก่อน', icon: const Icon(Icons.chevron_left), onPressed: () => setState(() => _month = _month.shift(-1))),
         IconButton(tooltip: 'เดือนถัดไป', icon: const Icon(Icons.chevron_right), onPressed: () => setState(() => _month = _month.shift(1))),
       ],
@@ -111,7 +117,10 @@ class _FinancePageState extends State<FinancePage> {
             Text('กำไรสุทธิเดือน ${_month.key}'),
             FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(satang(current['netProfitSatang']), style: TextStyle(color: Brand.of(context).onHero, fontSize: 36, fontWeight: FontWeight.w800, letterSpacing: -1)),
+              child: Text(
+                satang(current['netProfitSatang']),
+                style: TextStyle(color: Brand.of(context).onHero, fontSize: 36, fontWeight: FontWeight.w800, letterSpacing: -1),
+              ),
             ),
             const SizedBox(height: 10),
             Row(
@@ -267,6 +276,14 @@ class _FinancePageState extends State<FinancePage> {
                       },
                     ),
                     if (e['attachmentUrl'] != null) ListTile(leading: const Icon(Icons.receipt), title: const Text('ดูใบเสร็จ'), onTap: () => openUrl(asString(e['attachmentUrl']))),
+                    ListTile(
+                      leading: const Icon(Icons.history),
+                      title: const Text('ประวัติการแก้ไข'),
+                      onTap: () {
+                        Navigator.pop(sheet);
+                        openPage<void>(context, EntryHistoryPage(entryId: asInt(e['id'])));
+                      },
+                    ),
                     ListTile(
                       leading: const Icon(Icons.block),
                       title: const Text('ยกเลิกรายการ'),

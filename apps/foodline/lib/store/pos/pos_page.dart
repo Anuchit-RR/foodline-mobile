@@ -346,9 +346,14 @@ class _PosSettingsPageState extends State<PosSettingsPage> {
                     ),
                   ),
                   SwitchListTile(
-                    title: const Text('พิมพ์อัตโนมัติหลังรับเงิน'),
+                    title: const Text('พิมพ์ใบเสร็จอัตโนมัติหลังรับเงิน'),
                     value: p.auto,
                     onChanged: (on) => _save(p.copyWith(auto: on)),
+                  ),
+                  SwitchListTile(
+                    title: const Text('พิมพ์ใบครัวอัตโนมัติเมื่อรับออเดอร์'),
+                    value: p.kitchen,
+                    onChanged: (on) => _save(p.copyWith(kitchen: on)),
                   ),
                   Padding(
                     padding: const EdgeInsets.all(16),

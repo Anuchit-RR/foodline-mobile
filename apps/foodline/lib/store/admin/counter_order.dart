@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:foodline_core/foodline_core.dart';
 
 import '../pos/pay_page.dart';
+import '../pos/receipt.dart';
 import 'kit.dart';
 
 class _Line {
@@ -85,8 +86,29 @@ class _CounterOrderPageState extends State<CounterOrderPage> {
     ],
   };
 
+  /// Keyed-in orders are already accepted, so their ticket prints here.
+  Future<void> _printTicket(int orderId, String title, {String? remark}) async {
+    final lines = [for (final l in _cart) (qty: l.qty, name: asString(l.menu['name']), options: l.optionNames, remark: null as String?)];
+    try {
+      final setup = await PrinterSetup.load();
+      if (!setup.kitchen || setup.kind == PrinterKind.none) return;
+      await printPicture(
+        await drawKitchenTicket(title: '#$orderId · $title', lines: lines, remark: remark, paper: setup.paper),
+        setup,
+        name: 'kitchen-$orderId',
+      );
+    } on PrintFailure catch (e) {
+      if (mounted) showMessage(context, e.message);
+    } catch (e) {
+      if (mounted) showMessage(context, 'พิมพ์ใบครัวไม่สำเร็จ: $e');
+    }
+  }
+
   Future<void> _sendToKitchen() async {
     if (_tables.isEmpty) return showMessage(context, 'ยังไม่มีโต๊ะ เพิ่มได้ที่เมนูโต๊ะและ QR');
+    var sent = const <String, dynamic>{};
+    var table = '';
+    String? note;
     final saved = await editForm(
       context,
       title: 'ส่งครัว · จ่ายทีหลัง',
@@ -96,9 +118,15 @@ class _CounterOrderPageState extends State<CounterOrderPage> {
         const F('customerName', 'ชื่อลูกค้า (ไม่บังคับ)'),
         const F('remark', 'หมายเหตุ', type: FType.multiline),
       ],
-      onSubmit: (v) async => apiOf(context).post('/api/admin/orders', _order({...v, 'diningOption': 'eat_in'})),
+      onSubmit: (v) async {
+        sent = asJson(await apiOf(context).post('/api/admin/orders', _order({...v, 'diningOption': 'eat_in'})));
+        table = asString(v['tableNumber']);
+        note = asStringOrNull(v['remark']);
+      },
     );
     if (saved && mounted) {
+      await _printTicket(asInt(sent['id']), 'โต๊ะ $table', remark: note);
+      if (!mounted) return;
       setState(_cart.clear);
       showMessage(context, 'ส่งเข้าครัวแล้ว');
     }
@@ -112,6 +140,7 @@ class _CounterOrderPageState extends State<CounterOrderPage> {
       if (!mounted) return;
       final paid = await openPage<bool>(context, PayPage(shopId: widget.shopId, orderId: asInt(order['id']), total: asInt(order['totalAmount'])));
       if (paid == true) {
+        await _printTicket(asInt(order['id']), 'หน้าร้าน');
         if (mounted) setState(_cart.clear);
       } else {
         // Nothing was paid: take the order back, so the kitchen does not cook it.
