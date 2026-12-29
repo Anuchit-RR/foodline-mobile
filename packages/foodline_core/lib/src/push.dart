@@ -114,7 +114,13 @@ class PushService {
   /// Whether the phone lets this app show notifications; null where that cannot be told.
   Future<bool?> allowed() async {
     try {
-      return await _android?.areNotificationsEnabled();
+      if (Platform.isAndroid) return await _android?.areNotificationsEnabled();
+      if (Platform.isIOS && _ready) {
+        final status = (await FirebaseMessaging.instance.getNotificationSettings()).authorizationStatus;
+        // Not asked yet is not the same as turned off.
+        return status == AuthorizationStatus.notDetermined ? null : status != AuthorizationStatus.denied;
+      }
+      return null;
     } catch (e) {
       debugPrint('notification permission unknown: $e');
       return null;
@@ -124,7 +130,9 @@ class PushService {
   /// Shows the phone's own question. False means it is still blocked.
   Future<bool> askPermission() async {
     try {
-      return await _android?.requestNotificationsPermission() ?? true;
+      if (Platform.isAndroid) return await _android?.requestNotificationsPermission() ?? true;
+      if (Platform.isIOS && _ready) return (await FirebaseMessaging.instance.requestPermission()).authorizationStatus != AuthorizationStatus.denied;
+      return true;
     } catch (e) {
       debugPrint('notification permission failed: $e');
       return true;
