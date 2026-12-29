@@ -109,6 +109,28 @@ class PushService {
     );
   }
 
+  AndroidFlutterLocalNotificationsPlugin? get _android => Platform.isAndroid ? _local.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>() : null;
+
+  /// Whether the phone lets this app show notifications; null where that cannot be told.
+  Future<bool?> allowed() async {
+    try {
+      return await _android?.areNotificationsEnabled();
+    } catch (e) {
+      debugPrint('notification permission unknown: $e');
+      return null;
+    }
+  }
+
+  /// Shows the phone's own question. False means it is still blocked.
+  Future<bool> askPermission() async {
+    try {
+      return await _android?.requestNotificationsPermission() ?? true;
+    } catch (e) {
+      debugPrint('notification permission failed: $e');
+      return true;
+    }
+  }
+
   /// Ask permission and tell the server about this phone. Call after sign-in.
   Future<void> register() async {
     if (!_ready) return;

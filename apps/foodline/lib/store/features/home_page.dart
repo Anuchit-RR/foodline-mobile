@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:foodline_core/foodline_core.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../blocs/shop_bloc.dart';
 import '../data/models.dart';
@@ -102,6 +103,7 @@ class _HomePageState extends State<HomePage> {
                   ],
                 ),
               ),
+              PushPermissionCard(push: context.read<PushService>(), openSettings: Geolocator.openAppSettings),
               HeroCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

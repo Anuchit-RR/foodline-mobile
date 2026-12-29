@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:foodline_core/foodline_core.dart';
 
@@ -12,4 +14,6 @@ Future<void> main() async {
   final push = PushService(api: store, app: 'store');
   await push.init();
   runApp(FoodlineRoot(storeApi: store, riderApi: rider, push: push, roleStore: SecureTokenStore('role'), prefs: SecureTokenStore('store_id')));
+  // Ask as soon as the app opens, not only after sign-in: a new phone should not stay silent.
+  unawaited(push.askPermission());
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:foodline_core/foodline_core.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../data/models.dart';
@@ -61,6 +62,7 @@ class _JobsPageState extends State<JobsPage> {
                 child: ListView(
                   shrinkWrap: true,
                   children: [
+                    PushPermissionCard(push: context.read<PushService>(), openSettings: Geolocator.openAppSettings),
                     const ListTile(title: Text('ตอนนี้อยู่โซนไหน')),
                     for (final z in zones) ListTile(leading: const Icon(Icons.place), title: Text(z.name), onTap: () => Navigator.pop(c, z.id)),
                   ],

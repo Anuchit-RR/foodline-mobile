@@ -80,11 +80,15 @@ class LookBuilder extends StatelessWidget {
   Widget build(BuildContext context) => ValueListenableBuilder<AppLook>(valueListenable: appLook, builder: (context, look, _) => builder(look));
 }
 
-/// Applies the chosen text size on top of the phone's own setting.
+/// Applies the chosen text size on top of the phone's own setting, and keeps every screen above
+/// Android's navigation buttons, which otherwise cover the last row and take its taps.
 TransitionBuilder lookTextSize(AppLook look) => (context, child) {
   final media = MediaQuery.of(context);
   return MediaQuery(
     data: media.copyWith(textScaler: TextScaler.linear(media.textScaler.scale(1) * look.textScale)),
-    child: child!,
+    child: ColoredBox(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: SafeArea(top: false, left: false, right: false, child: child!),
+    ),
   );
 };

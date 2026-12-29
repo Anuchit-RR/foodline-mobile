@@ -12,6 +12,7 @@ export 'src/look_page.dart';
 export 'src/paged.dart';
 export 'src/poll_bloc.dart';
 export 'src/push.dart';
+export 'src/push_permission.dart';
 export 'src/push_test_tile.dart';
 export 'src/search.dart';
 export 'src/theme.dart';

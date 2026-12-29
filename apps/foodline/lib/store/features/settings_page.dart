@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:foodline_core/foodline_core.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../admin/tables.dart';
 import '../blocs/alarm_bloc.dart';
@@ -72,6 +73,7 @@ class _ShopSettingsPageState extends State<ShopSettingsPage> {
             ),
           ],
           const SectionTitle('การแจ้งเตือน'),
+          PushPermissionCard(push: context.read<PushService>(), openSettings: Geolocator.openAppSettings),
           GroupCard(
             children: [
               BlocBuilder<AlarmBloc, AlarmState>(
