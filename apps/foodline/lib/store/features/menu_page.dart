@@ -4,14 +4,18 @@ import 'package:foodline_core/foodline_core.dart';
 
 import '../data/models.dart';
 import '../data/store_repository.dart';
+import 'categories_page.dart';
 import 'common.dart';
+import 'option_groups_page.dart';
 import 'menu_edit_page.dart';
 
 /// The menu: sold-out switches for everyone with access, full editing for those who run the shop.
 class MenuPage extends StatefulWidget {
-  const MenuPage({super.key, required this.shop, required this.canEdit});
+  const MenuPage({super.key, required this.shop, required this.canEdit, this.canCategories = false, this.canOptions = false});
   final Shop shop;
   final bool canEdit;
+  final bool canCategories;
+  final bool canOptions;
 
   @override
   State<MenuPage> createState() => _MenuPageState();
@@ -36,7 +40,34 @@ class _MenuPageState extends State<MenuPage> {
           }
 
           return Scaffold(
-            appBar: SearchAppBar(title: const Text('เมนู'), onSearch: (q) => setState(() => _search = q)),
+            appBar: SearchAppBar(
+              title: const Text('เมนู'),
+              onSearch: (q) => setState(() => _search = q),
+              // Categories and options are part of the menu, so they are reached from here and nowhere else.
+              actions: [
+                if (widget.canEdit && (widget.canCategories || widget.canOptions))
+                  PopupMenuButton<Widget Function()>(
+                    tooltip: 'หมวดหมู่และตัวเลือก',
+                    onSelected: (page) async {
+                      final bloc = context.read<PollBloc<List<MenuEntry>>>();
+                      await openPage<void>(context, page());
+                      if (!bloc.isClosed) bloc.add(PollRequested());
+                    },
+                    itemBuilder: (_) => [
+                      if (widget.canCategories)
+                        PopupMenuItem(
+                          value: () => CategoriesPage(shopId: widget.shop.id),
+                          child: const Text('หมวดหมู่'),
+                        ),
+                      if (widget.canOptions)
+                        PopupMenuItem(
+                          value: () => OptionGroupsPage(shopId: widget.shop.id),
+                          child: const Text('ตัวเลือกเสริม'),
+                        ),
+                    ],
+                  ),
+              ],
+            ),
             floatingActionButton: widget.canEdit ? FloatingActionButton.extended(onPressed: () => edit(null), icon: const Icon(Icons.add), label: const Text('เพิ่มเมนู')) : null,
             body: Column(
               children: [

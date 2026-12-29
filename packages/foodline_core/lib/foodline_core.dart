@@ -7,6 +7,8 @@ export 'src/auth_bloc.dart';
 export 'src/config.dart';
 export 'src/format.dart';
 export 'src/json.dart';
+export 'src/look.dart';
+export 'src/look_page.dart';
 export 'src/paged.dart';
 export 'src/poll_bloc.dart';
 export 'src/push.dart';

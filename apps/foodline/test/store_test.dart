@@ -176,7 +176,7 @@ void main() {
     await tester.pageBack();
     await settle(tester);
 
-    await tester.tap(find.text('โต๊ะ/บิล'));
+    await tester.tap(find.text('ขาย/บิล'));
     await settle(tester);
     await tester.tap(find.text('โต๊ะ 7 · เรียกเก็บเงิน'));
     await settle(tester);
@@ -207,7 +207,7 @@ void main() {
       ..role = 'store_staff'
       ..permissions = ['orders'];
     await start(tester, server);
-    expect(find.text('โต๊ะ/บิล'), findsNothing);
+    expect(find.text('ขาย/บิล'), findsNothing);
     expect(find.text('เมนู'), findsNothing);
     expect(find.text('จัดการ'), findsOneWidget);
     await openTab(tester, 'จัดการ');
@@ -219,6 +219,8 @@ void main() {
     final server = FakeServer()..permissions = ['stores'];
     await start(tester, server);
     await openTab(tester, 'จัดการ');
+    await tester.tap(find.text('ตั้งค่าร้าน'));
+    await settle(tester);
     await tester.tap(find.text('ข้อมูลร้าน'));
     await settle(tester);
     await tester.enterText(find.byKey(const Key('name')), 'ครัวป้าสาขาใหม่');

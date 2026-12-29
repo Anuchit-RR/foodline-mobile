@@ -34,27 +34,33 @@ class StoreApp extends StatelessWidget {
           onSignedIn: push.register,
           beforeSignOut: push.unregister,
         )..add(AuthStarted()),
-        child: MaterialApp(
-          title: 'Foodline',
-          theme: foodlineTheme(Brightness.light),
-          darkTheme: foodlineTheme(Brightness.dark),
-          // Above the navigator, so pages pushed on top can still use these.
-          builder: (context, child) => BlocBuilder<AuthBloc<AdminUser>, AuthState<AdminUser>>(
-            buildWhen: (a, b) => (a is SignedIn) != (b is SignedIn),
-            builder: (context, state) {
-              if (state is! SignedIn<AdminUser>) return child!;
-              return MultiBlocProvider(
-                providers: [
-                  BlocProvider(create: (context) => ShopBloc(context.read<StoreRepository>(), prefs)..add(ShopsRequested())),
-                  BlocProvider(create: (_) => AlarmBloc(alarm ?? Alarm())),
-                ],
-                child: child!,
-              );
-            },
-          ),
-          home: AuthGate<AdminUser>(
-            login: (context, state) => LoginPage(state: state),
-            home: (context, user) => HomeShell(user: user),
+        child: LookBuilder(
+          builder: (look) => MaterialApp(
+            title: 'Foodline',
+            theme: foodlineTheme(Brightness.light, look),
+            darkTheme: foodlineTheme(Brightness.dark, look),
+            themeMode: look.mode,
+            // Above the navigator, so pages pushed on top can still use these.
+            builder: (context, app) => lookTextSize(look)(
+              context,
+              BlocBuilder<AuthBloc<AdminUser>, AuthState<AdminUser>>(
+                buildWhen: (a, b) => (a is SignedIn) != (b is SignedIn),
+                builder: (context, state) {
+                  if (state is! SignedIn<AdminUser>) return app!;
+                  return MultiBlocProvider(
+                    providers: [
+                      BlocProvider(create: (context) => ShopBloc(context.read<StoreRepository>(), prefs)..add(ShopsRequested())),
+                      BlocProvider(create: (_) => AlarmBloc(alarm ?? Alarm())),
+                    ],
+                    child: app!,
+                  );
+                },
+              ),
+            ),
+            home: AuthGate<AdminUser>(
+              login: (context, state) => LoginPage(state: state),
+              home: (context, user) => HomeShell(user: user),
+            ),
           ),
         ),
       ),

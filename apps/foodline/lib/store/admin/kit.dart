@@ -412,15 +412,19 @@ class Empty extends StatelessWidget {
   final IconData icon;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 48),
-        child: Column(
-          children: [
-            IconBadge(icon, size: 72, color: Brand.of(context).gold),
-            const SizedBox(height: 16),
-            Text(text, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-          ],
+    padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 48),
+    child: Column(
+      children: [
+        IconBadge(icon, size: 72, color: Brand.of(context).gold),
+        const SizedBox(height: 16),
+        Text(
+          text,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
-      );
+      ],
+    ),
+  );
 }
 
 /// A headline number inside a list.

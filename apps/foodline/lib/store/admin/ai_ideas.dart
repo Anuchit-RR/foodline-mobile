@@ -139,16 +139,18 @@ class _AiIdeasPageState extends State<AiIdeasPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (!asBool(status['free']))
-                      TextField(
-                        controller: _goal,
-                        maxLength: 500,
-                        maxLines: 2,
-                        decoration: const InputDecoration(labelText: 'อยากได้อะไร (ไม่ใส่ก็ได้)', hintText: 'เช่น เพิ่มยอดวันธรรมดา ดันเมนูใหม่'),
-                      ),
+                        TextField(
+                          controller: _goal,
+                          maxLength: 500,
+                          maxLines: 2,
+                          decoration: const InputDecoration(labelText: 'อยากได้อะไร (ไม่ใส่ก็ได้)', hintText: 'เช่น เพิ่มยอดวันธรรมดา ดันเมนูใหม่'),
+                        ),
                       FilledButton.icon(onPressed: _busy || asInt(status['remaining']) <= 0 ? null : _ask, icon: const Icon(Icons.auto_awesome), label: Text(_busy ? 'กำลังคิด…' : 'คิดให้หน่อย')),
                       const SizedBox(height: 6),
                       Text(
-                        asBool(status['free']) ? 'คิดจากยอดขายของร้านด้วยสูตรในระบบ ไม่มีค่าใช้จ่าย' : 'ส่งให้ AI เฉพาะยอดรวมของร้าน ไม่มีชื่อหรือเบอร์ลูกค้า · เหลือ ${status['remaining']} ครั้งใน 24 ชั่วโมง',
+                        asBool(status['free'])
+                            ? 'คิดจากยอดขายของร้านด้วยสูตรในระบบ ไม่มีค่าใช้จ่าย'
+                            : 'ส่งให้ AI เฉพาะยอดรวมของร้าน ไม่มีชื่อหรือเบอร์ลูกค้า · เหลือ ${status['remaining']} ครั้งใน 24 ชั่วโมง',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],

@@ -18,7 +18,7 @@ import 'orders_page.dart';
 enum ShopTab {
   home(null, 'หน้าหลัก', Icons.dashboard),
   orders('orders', 'ออเดอร์', Icons.receipt_long),
-  bills('sessions', 'โต๊ะ/บิล', Icons.table_restaurant),
+  bills('sessions', 'ขาย/บิล', Icons.point_of_sale),
   menu('menus', 'เมนู', Icons.restaurant_menu),
   settings(null, 'จัดการ', Icons.tune);
 
@@ -110,7 +110,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                             : const SizedBox.shrink(),
                       ShopTab.orders => OrdersPage(shop: shop),
                       ShopTab.bills => _tab == t ? BillsPage(shopId: shop.id) : const SizedBox.shrink(),
-                      ShopTab.menu => _tab == t ? MenuPage(shop: shop, canEdit: widget.user.canEditStore) : const SizedBox.shrink(),
+                      ShopTab.menu =>
+                        _tab == t
+                            ? MenuPage(shop: shop, canEdit: widget.user.canEditStore, canCategories: widget.user.can('categories'), canOptions: widget.user.can('option_groups'))
+                            : const SizedBox.shrink(),
                       ShopTab.settings => _tab == t ? ManagePage(shop: shop, user: widget.user) : const SizedBox.shrink(),
                     },
                 ],

@@ -2,16 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:foodline_core/foodline_core.dart';
 
-import '../admin/finance.dart';
-import '../admin/marketing.dart';
-import '../admin/staff.dart';
-import '../admin/stock.dart';
-import '../admin/tables.dart';
 import '../blocs/shop_bloc.dart';
 import '../data/models.dart';
-import 'common.dart';
 import '../data/store_repository.dart';
-import '../pos/pos_page.dart';
 
 /// Today at a glance.
 class HomePage extends StatefulWidget {
@@ -76,20 +69,6 @@ class _HomePageState extends State<HomePage> {
     } finally {
       if (mounted) setState(() => _switching = false);
     }
-  }
-
-  List<({IconData icon, String label, VoidCallback onTap})> _shortcuts(BuildContext context) {
-    final user = widget.user;
-    final id = widget.shop.id;
-    void open(Widget page) => openPage<void>(context, page);
-    return [
-      if (user.can('sessions')) (icon: Icons.point_of_sale, label: 'POS ขายของ', onTap: () => open(PosPage(shopId: id))),
-      if (user.can('tables')) (icon: Icons.qr_code_2, label: 'โต๊ะและ QR', onTap: () => open(TablesPage(shopId: id))),
-      if (user.canEditStore && user.can('promotions')) (icon: Icons.local_offer, label: 'โปรโมชั่น', onTap: () => open(PromotionsPage(shopId: id))),
-      if (user.can('inventory')) (icon: Icons.inventory_2, label: 'สต๊อก', onTap: () => open(StockPage(shopId: id))),
-      if (user.can('attendance')) (icon: Icons.schedule, label: 'ลงเวลา', onTap: () => open(TimeRecordsPage(shopId: id))),
-      if (user.can('finance')) (icon: Icons.account_balance_wallet, label: 'การเงิน', onTap: () => open(FinancePage(shopId: id))),
-    ];
   }
 
   @override
@@ -178,7 +157,6 @@ class _HomePageState extends State<HomePage> {
                   },
                 ),
               ),
-              if (_shortcuts(context).isNotEmpty) ...[const SectionTitle('ทางลัด'), IconGrid(_shortcuts(context))],
             ],
           ),
         ),

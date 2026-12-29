@@ -72,7 +72,11 @@ class _RiderShellState extends State<RiderShell> with WidgetsBindingObserver {
         ),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _tab,
-          onDestinationSelected: (i) => setState(() => _tab = i),
+          onDestinationSelected: (i) {
+            setState(() => _tab = i);
+            // The account tab shows delivery totals, which move with every job.
+            if (i == 2) _refreshProfile();
+          },
           destinations: const [
             NavigationDestination(icon: Icon(Icons.delivery_dining), label: 'งาน'),
             NavigationDestination(icon: Icon(Icons.receipt_long), label: 'รายได้'),

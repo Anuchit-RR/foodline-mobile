@@ -35,10 +35,7 @@ class _LoginPageState extends State<LoginPage> {
 
   void _showPending() {
     final auth = context.read<AuthBloc<AdminUser>>();
-    openPage<void>(
-      context,
-      PendingPage(api: context.read<StoreRepository>().api, session: _applicant, onToken: (token) => auth.add(AuthTokenReceived(token))),
-    );
+    openPage<void>(context, PendingPage(api: context.read<StoreRepository>().api, session: _applicant, onToken: (token) => auth.add(AuthTokenReceived(token))));
   }
 
   Future<void> _applied(String applicantToken) async {
@@ -46,8 +43,7 @@ class _LoginPageState extends State<LoginPage> {
     if (mounted) _showPending();
   }
 
-  void _signUp(SocialSignup? social) =>
-      openPage<void>(context, SignupPage(kind: 'store', api: context.read<StoreRepository>().api, social: social, onApplicant: _applied));
+  void _signUp(SocialSignup? social) => openPage<void>(context, SignupPage(kind: 'store', api: context.read<StoreRepository>().api, social: social, onApplicant: _applied));
 
   Future<void> _checkApplication() async {
     if (_email.text.trim().isEmpty || _password.text.isEmpty) return showMessage(context, 'กรอกอีเมลและรหัสผ่านที่ใช้สมัครก่อน');

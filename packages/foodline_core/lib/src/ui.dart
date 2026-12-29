@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'theme.dart';
 
-/// The emerald headline card with a gold hairline.
+/// The green-to-brown headline card with a gold hairline.
 class HeroCard extends StatelessWidget {
   const HeroCard({super.key, required this.child, this.margin = const EdgeInsets.fromLTRB(16, 8, 16, 8)});
   final Widget child;
@@ -19,7 +19,7 @@ class HeroCard extends StatelessWidget {
         gradient: brand.hero,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: brand.gold.withValues(alpha: 0.55)),
-        boxShadow: const [BoxShadow(color: Color(0x330B3D2F), blurRadius: 24, offset: Offset(0, 10))],
+        boxShadow: const [BoxShadow(color: Color(0x33241A0E), blurRadius: 24, offset: Offset(0, 10))],
       ),
       child: DefaultTextStyle.merge(
         style: TextStyle(color: brand.onHero),
@@ -157,7 +157,7 @@ class BrandMark extends StatelessWidget {
             gradient: brand.hero,
             borderRadius: BorderRadius.circular(28),
             border: Border.all(color: brand.gold, width: 1.5),
-            boxShadow: const [BoxShadow(color: Color(0x330B3D2F), blurRadius: 24, offset: Offset(0, 10))],
+            boxShadow: const [BoxShadow(color: Color(0x33241A0E), blurRadius: 24, offset: Offset(0, 10))],
           ),
           child: Icon(icon, size: 40, color: brand.onHero),
         ),

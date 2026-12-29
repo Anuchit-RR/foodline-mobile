@@ -1,4 +1,4 @@
-/// Point of sale: sell, unpaid bills, receipts, the cash drawer and the printer.
+/// Point of sale: receipts, the cash drawer and the printer settings. Selling starts from the bills tab.
 library;
 
 import 'package:flutter/material.dart';
@@ -6,35 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:foodline_core/foodline_core.dart';
 import 'package:print_bluetooth_thermal/print_bluetooth_thermal.dart';
 
-import '../admin/counter_order.dart';
 import '../admin/kit.dart';
-import '../features/bills_page.dart';
 import 'receipt.dart';
-
-class PosPage extends StatelessWidget {
-  const PosPage({super.key, required this.shopId});
-  final int shopId;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget tile(IconData icon, String title, String subtitle, Widget Function() page) => Card(
-      child: ListTile(leading: Icon(icon, size: 32), title: Text(title), subtitle: Text(subtitle), trailing: const Icon(Icons.chevron_right), onTap: () => openPage<void>(context, page())),
-    );
-    return Scaffold(
-      appBar: AppBar(title: const Text('POS ขายหน้าร้าน')),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        children: [
-          tile(Icons.point_of_sale, 'ขาย', 'เลือกเมนู รับเงิน หรือส่งครัวไว้จ่ายทีหลัง', () => CounterOrderPage(shopId: shopId)),
-          tile(Icons.table_restaurant, 'บิลค้าง', 'รับเงิน แยกบิล ย้ายหรือรวมโต๊ะ', () => BillsPage(shopId: shopId)),
-          tile(Icons.receipt_long, 'ใบเสร็จ', 'ค้นหาและพิมพ์ซ้ำ', () => ReceiptsPage(shopId: shopId)),
-          tile(Icons.savings, 'กะเงินสด', 'เปิดกะ เงินเข้าออก นับเงินปิดกะ', () => ShiftPage(shopId: shopId)),
-          tile(Icons.print, 'ตั้งค่า', 'พร้อมเพย์ หัวท้ายใบเสร็จ เครื่องพิมพ์', () => PosSettingsPage(shopId: shopId)),
-        ],
-      ),
-    );
-  }
-}
 
 class ReceiptsPage extends StatelessWidget {
   const ReceiptsPage({super.key, required this.shopId});

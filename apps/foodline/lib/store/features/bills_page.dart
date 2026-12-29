@@ -5,7 +5,9 @@ import 'package:foodline_core/foodline_core.dart';
 import '../data/models.dart';
 import '../admin/kit.dart' show getList, openPage;
 import '../data/store_repository.dart';
+import '../admin/counter_order.dart';
 import '../pos/pay_page.dart';
+import '../pos/pos_page.dart';
 import 'orders_page.dart';
 
 class BillsPage extends StatefulWidget {
@@ -27,14 +29,41 @@ class _BillsPageState extends State<BillsPage> {
         return PollBloc<List<Bill>>(() => repo.bills(widget.shopId), interval: const Duration(seconds: 15));
       },
       child: Scaffold(
-        appBar: SearchAppBar(title: const Text('โต๊ะและบิล'), onSearch: (q) => setState(() => _query = q)),
+        appBar: SearchAppBar(
+          title: const Text('ขายและบิล'),
+          onSearch: (q) => setState(() => _query = q),
+          actions: [
+            IconButton(
+              tooltip: 'ใบเสร็จ',
+              icon: const Icon(Icons.receipt_long),
+              onPressed: () => openPage<void>(context, ReceiptsPage(shopId: widget.shopId)),
+            ),
+            IconButton(
+              tooltip: 'กะเงินสด',
+              icon: const Icon(Icons.savings),
+              onPressed: () => openPage<void>(context, ShiftPage(shopId: widget.shopId)),
+            ),
+          ],
+        ),
+        floatingActionButton: Builder(
+          builder: (context) => FloatingActionButton.extended(
+            icon: const Icon(Icons.add_shopping_cart),
+            label: const Text('ขายใหม่'),
+            onPressed: () async {
+              final list = context.read<PollBloc<List<Bill>>>();
+              await openPage<void>(context, CounterOrderPage(shopId: widget.shopId));
+              if (!list.isClosed) list.add(PollRequested());
+            },
+          ),
+        ),
         body: PollView<List<Bill>>(
           builder: (context, all, _) {
             // Tables asking for the bill come first.
             final bills = all.where((b) => matchesSearch(_query, ['โต๊ะ ${b.table}'])).toList()..sort((a, b) => (b.wantsBill ? 1 : 0).compareTo(a.wantsBill ? 1 : 0));
-            if (bills.isEmpty) return const MessageView(icon: Icons.table_restaurant, message: 'ไม่มีโต๊ะที่เปิดบิลอยู่');
+            if (bills.isEmpty) return const MessageView(icon: Icons.table_restaurant, message: 'ไม่มีบิลค้าง · กด "ขายใหม่" เพื่อเริ่มขาย');
             return ListView(
               physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.only(bottom: 96),
               children: [
                 for (final b in bills)
                   Card(

@@ -41,6 +41,13 @@ class AccountPage extends StatelessWidget {
           if (!push.isAvailable) const ListTile(leading: Icon(Icons.notifications_off), title: Text('แอปรุ่นนี้ยังไม่ได้ตั้งค่าแจ้งเตือน'), subtitle: Text('ต้องเปิดแอปค้างไว้จึงจะเห็นงานใหม่')),
           if (push.isAvailable) PushTestTile(push: push),
           ListTile(leading: const Icon(Icons.privacy_tip), title: const Text('นโยบายความเป็นส่วนตัว'), onTap: () => openUrl('${AppConfig.apiBaseUrl}/privacy')),
+          ListTile(
+            leading: const Icon(Icons.palette),
+            title: const Text('หน้าตาแอพ'),
+            subtitle: const Text('สี โหมดสว่าง/มืด ขนาดตัวอักษร'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const LookPage())),
+          ),
           SocialLinks(kind: 'rider', api: context.read<RiderRepository>().api),
           const Divider(),
           ListTile(

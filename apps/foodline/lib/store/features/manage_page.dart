@@ -4,15 +4,11 @@ import 'package:foodline_core/foodline_core.dart';
 
 import '../../auth/social.dart';
 
-import '../blocs/alarm_bloc.dart';
 import '../admin/hub.dart';
 import '../blocs/shop_bloc.dart';
 import '../data/models.dart';
 import '../data/store_repository.dart';
-import 'categories_page.dart';
 import 'common.dart';
-import 'option_groups_page.dart';
-import 'store_settings.dart';
 
 class ManagePage extends StatefulWidget {
   const ManagePage({super.key, required this.shop, required this.user});
@@ -24,30 +20,6 @@ class ManagePage extends StatefulWidget {
 }
 
 class _ManagePageState extends State<ManagePage> {
-  bool? _lineAlerts;
-
-  @override
-  void initState() {
-    super.initState();
-    context
-        .read<StoreRepository>()
-        .lineStaffAlerts(widget.shop.id)
-        .then((v) {
-          if (mounted) setState(() => _lineAlerts = v);
-        })
-        .catchError((_) {});
-  }
-
-  Future<void> _setLineAlerts(bool on) async {
-    if (!on && !context.read<PushService>().isAvailable) return showMessage(context, 'แอปนี้ยังรับแจ้งเตือนไม่ได้ จึงยังปิด LINE ไม่ได้');
-    try {
-      await context.read<StoreRepository>().setLineStaffAlerts(widget.shop.id, on);
-      if (mounted) setState(() => _lineAlerts = on);
-    } on ApiException catch (e) {
-      if (mounted) showMessage(context, e.message);
-    }
-  }
-
   Future<void> _deleteAccount(BuildContext context) async {
     final auth = context.read<AuthBloc<AdminUser>>();
     final api = context.read<StoreRepository>().api;
@@ -65,10 +37,12 @@ class _ManagePageState extends State<ManagePage> {
   Widget build(BuildContext context) {
     final user = widget.user;
     final shop = widget.shop;
-    final push = context.read<PushService>();
     final shops = context.watch<ShopBloc>().state.shops;
     return Scaffold(
-      appBar: AppBar(title: const Text('จัดการร้าน')),
+      appBar: AppBar(
+        title: const Text('จัดการร้าน'),
+        actions: [IconButton(tooltip: 'หน้าตาแอพ', icon: const Icon(Icons.palette_outlined), onPressed: () => openPage<void>(context, const LookPage()))],
+      ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
@@ -100,48 +74,6 @@ class _ManagePageState extends State<ManagePage> {
             ),
           ),
           BackOffice(shopId: shop.id, user: user),
-          if (user.can('stores') && user.canEditStore) ...[const SectionTitle('ตั้งค่าร้าน'), StoreSettingsCard(shopId: shop.id)],
-          if (user.canEditStore && (user.can('categories') || user.can('option_groups'))) ...[
-            const SectionTitle('โครงสร้างเมนู'),
-            GroupCard(
-              children: [
-                if (user.can('categories'))
-                  ListTile(
-                    leading: const IconBadge(Icons.category),
-                    title: const Text('หมวดหมู่เมนู'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => openPage<void>(context, CategoriesPage(shopId: shop.id)),
-                  ),
-                if (user.can('option_groups'))
-                  ListTile(
-                    leading: const IconBadge(Icons.tune),
-                    title: const Text('กลุ่มตัวเลือก'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => openPage<void>(context, OptionGroupsPage(shopId: shop.id)),
-                  ),
-              ],
-            ),
-          ],
-          const SectionTitle('การแจ้งเตือน'),
-          GroupCard(
-            children: [
-              BlocBuilder<AlarmBloc, AlarmState>(
-                builder: (context, alarm) =>
-                    SwitchListTile(title: const Text('เสียงเตือนออเดอร์ใหม่ในแอป'), value: alarm.soundOn, onChanged: (on) => context.read<AlarmBloc>().add(AlarmSoundToggled(on))),
-              ),
-              if (_lineAlerts != null)
-                SwitchListTile(
-                  title: const Text('ส่งแจ้งเตือนร้านเข้า LINE ด้วย'),
-                  subtitle: const Text('ปิดเมื่อใช้แอปแล้ว · ข้อความลูกค้าและการลงเวลายังส่งตามเดิม'),
-                  value: _lineAlerts!,
-                  onChanged: user.canEditStore ? _setLineAlerts : null,
-                ),
-              if (push.isAvailable)
-                PushTestTile(push: push)
-              else
-                const ListTile(leading: Icon(Icons.notifications_off), title: Text('ยังไม่ได้ตั้งค่าแจ้งเตือน'), subtitle: Text('เสียงจะดังเฉพาะตอนเปิดแอปค้างไว้')),
-            ],
-          ),
           const SectionTitle('บัญชี'),
           GroupCard(
             children: [

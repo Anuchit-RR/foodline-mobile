@@ -30,13 +30,17 @@ class RiderApp extends StatelessWidget {
           onSignedIn: push.register,
           beforeSignOut: push.unregister,
         )..add(AuthStarted()),
-        child: MaterialApp(
-          title: 'Foodline',
-          theme: foodlineTheme(Brightness.light),
-          darkTheme: foodlineTheme(Brightness.dark),
-          home: AuthGate<Rider>(
-            login: (context, state) => LoginPage(state: state),
-            home: (context, rider) => RiderShell(rider: rider),
+        child: LookBuilder(
+          builder: (look) => MaterialApp(
+            title: 'Foodline',
+            theme: foodlineTheme(Brightness.light, look),
+            darkTheme: foodlineTheme(Brightness.dark, look),
+            themeMode: look.mode,
+            builder: lookTextSize(look),
+            home: AuthGate<Rider>(
+              login: (context, state) => LoginPage(state: state),
+              home: (context, rider) => RiderShell(rider: rider),
+            ),
           ),
         ),
       ),

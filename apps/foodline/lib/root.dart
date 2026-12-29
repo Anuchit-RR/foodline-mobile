@@ -58,11 +58,15 @@ class _FoodlineRootState extends State<FoodlineRoot> {
   @override
   Widget build(BuildContext context) {
     if (_loading || _role == null) {
-      return MaterialApp(
-        title: 'Foodline',
-        theme: foodlineTheme(Brightness.light),
-        darkTheme: foodlineTheme(Brightness.dark),
-        home: _loading ? const Scaffold(body: Center(child: CircularProgressIndicator())) : RolePage(onChosen: _choose),
+      return LookBuilder(
+        builder: (look) => MaterialApp(
+          title: 'Foodline',
+          theme: foodlineTheme(Brightness.light, look),
+          darkTheme: foodlineTheme(Brightness.dark, look),
+          themeMode: look.mode,
+          builder: lookTextSize(look),
+          home: _loading ? const Scaffold(body: Center(child: CircularProgressIndicator())) : RolePage(onChosen: _choose),
+        ),
       );
     }
     return RoleScope(
